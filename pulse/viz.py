@@ -103,10 +103,16 @@ def render_video(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     n = len(frames) if max_frames is None else min(max_frames, len(frames))
 
+    def _even(img: np.ndarray) -> np.ndarray:
+        # H.264 needs even width/height — pad one black row/col if odd.
+        h, w = img.shape[:2]
+        return np.pad(img, ((0, h % 2), (0, w % 2), (0, 0)))
+
     with imageio.get_writer(out_path, fps=fps, macro_block_size=None) as w:
         for i in range(n):
             if poses is not None:
-                w.append_data(overlay_poses(frames[i], poses[i]))
+                rgb = overlay_poses(frames[i], poses[i])
             else:
-                w.append_data(np.repeat(frames[i][..., None], 3, axis=-1).astype(np.uint8))
+                rgb = np.repeat(frames[i][..., None], 3, axis=-1).astype(np.uint8)
+            w.append_data(_even(rgb))
     return out_path

@@ -31,6 +31,7 @@ FEATURES = DATA / "features"       # committed v1 feature tables (.parquet)
 RESULTS = DATA / "results"         # committed v1 reference results (.csv) to check against
 LDI_CACHE = DATA / "ldi_cache"     # committed pixel keypoint clouds for the LDI figure (.pkl)
 SCORES = DATA / "scores"           # committed SLP pronunciation scores (.csv)
+LABELS = DATA / "labels"           # committed phoneme/word .lab files for the sample recordings
 WEIGHTS = DATA / "weights"         # the ONNX tongue-pose model (git-LFS)
 
 POSE_WEIGHT = WEIGHTS / "tongue_resnet50.onnx"
@@ -41,7 +42,7 @@ NOTEBOOKS = REPO_ROOT / "notebooks"
 def show() -> None:
     """Print where things resolve to — handy first-cell sanity check in a notebook."""
     print(f"repo root : {REPO_ROOT}")
-    for name in ("RAW", "FRAMES", "POSES", "FEATURES", "RESULTS", "LDI_CACHE", "SCORES", "WEIGHTS"):
+    for name in ("RAW", "FRAMES", "POSES", "FEATURES", "RESULTS", "LDI_CACHE", "SCORES", "LABELS", "WEIGHTS"):
         p = globals()[name]
         flag = "✓" if p.exists() else "·"
         n = len(list(p.glob("*"))) if p.exists() else 0

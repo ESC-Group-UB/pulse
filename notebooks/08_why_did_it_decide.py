@@ -1,0 +1,94 @@
+# %% [markdown]
+# # 08 · Why did it decide that? (capstone)
+#
+# Two final questions a clinician would ask:
+#
+# 1. **Which features matter?** We use **SHAP** to see what's driving the selective-fusion
+#    model's decisions.
+# 2. **Where does the tongue actually help?** We find the **"rescued"** productions — ones
+#    audio scores *wrong* but selective fusion gets *right*. These are **covert contrasts**:
+#    the child's tongue is in the right place even though the sound is a little off. That's
+#    exactly the clinically useful case. The paper finds **68** of them, almost all velars
+#    (/k/, /g/), with **zero** productions made worse.
+
+# %%
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from pulse import paths, classify, viz
+viz.setup_style()
+
+df, us_cols, audio_cols = classify.load_dataset()
+kin = [c for c in us_cols if any(k in c for k in classify.KINEMATIC)]
+audio_set = audio_cols
+selective_set = audio_cols + kin
+
+# Leave-one-speaker-out probabilities for the two models (~1 min).
+print("running LOSO for audio and selective fusion...")
+audio_proba = classify.loso_proba(df, audio_set)
+fusion_proba = classify.loso_proba(df, selective_set)
+
+# %% [markdown]
+# ### Find the rescued productions
+# A "rescue" is a genuinely correct (score-5) production that **audio** scores below its
+# operating threshold but **selective fusion** scores above its threshold.
+#
+# 👉 **Your turn.** Build the boolean mask of rescued instances.
+
+# %%
+y = (df.primary_score.values == 5).astype(int)
+ta = classify.youden_threshold(y, audio_proba)
+tf = classify.youden_threshold(y, fusion_proba)
+
+# TODO: rescued = truly correct (y==1) AND audio says no (audio_proba < ta)
+#       AND fusion says yes (fusion_proba >= tf).
+raise NotImplementedError("👆 your code here — see the TODO above")
+
+# "Losses" = the opposite: correct, audio got it, fusion broke it.
+lost = (y == 1) & (audio_proba >= ta) & (fusion_proba < tf)
+print(f"rescued: {rescued.sum()}   (paper: 68)")
+print(f"lost:    {lost.sum()}   (paper: 0)")
+
+by_phone = df.loc[rescued, "phone"].value_counts()
+print("\nrescued by phoneme:", by_phone.to_dict(), " (paper: g 38, k 29, r 1)")
+
+fig, ax = plt.subplots(figsize=(5, 3))
+ax.bar(by_phone.index, by_phone.values, color=[{"g": "#2ECC71", "k": "#3498DB", "r": "#E74C3C"}.get(p, "#888") for p in by_phone.index])
+ax.set(ylabel="# rescued", title=f"{rescued.sum()} covert contrasts — velars dominate")
+plt.show()
+
+# %% [markdown]
+# ### What is the model looking at? (SHAP)
+# We fit one selective-fusion model on all the data and ask SHAP which features push its
+# decisions. Audio features carry the primary signal; the **kinematic tongue features add
+# the movement information audio can't hear**.
+
+# %%
+import shap
+from sklearn.impute import SimpleImputer
+from xgboost import XGBClassifier
+
+X = SimpleImputer(strategy="median").fit_transform(df[selective_set].values)
+model = XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.1,
+                      random_state=42, eval_metric="logloss", device="cpu").fit(X, y)
+expl = shap.TreeExplainer(model)
+sv = expl.shap_values(X)
+
+# Color each feature by modality: orange = audio, teal = ultrasound (tongue).
+is_audio = np.array([c.startswith("audio_") for c in selective_set])
+mean_abs = np.abs(sv).mean(0)
+top = np.argsort(mean_abs)[::-1][:12][::-1]
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.barh(range(len(top)), mean_abs[top],
+        color=["#ff7f0e" if is_audio[i] else "#1ABC9C" for i in top])
+ax.set_yticks(range(len(top)))
+ax.set_yticklabels([selective_set[i].replace("audio_", "").replace("_mean", "") for i in top], fontsize=8)
+ax.set(xlabel="mean |SHAP| (impact on score)", title="top features — orange=audio, teal=tongue movement")
+plt.show()
+
+print("\n🎉 You've reproduced PULSE end to end:")
+print("   raw ultrasound → tongue poses → features → selective fusion (AUC ~0.72)")
+print(f"   → LDI (78° vs 11°) → {int(rescued.sum())} rescued covert contrasts (paper: 68).")
+print("   Tongue *movement*, fused with audio, finds correct productions the ear misses.")

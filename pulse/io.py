@@ -45,12 +45,13 @@ def read_param(param_file: str | Path) -> dict[str, float]:
     params: dict[str, float] = {}
     with open(param_file, "r", encoding="utf-8", errors="ignore") as f:
         for line in f:
-            parts = line.split()
-            if len(parts) >= 2:
-                try:
-                    params[parts[0]] = float(parts[1])
-                except ValueError:
-                    pass
+            if "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            try:
+                params[key.strip()] = float(val.strip())
+            except ValueError:
+                pass
     return params
 
 

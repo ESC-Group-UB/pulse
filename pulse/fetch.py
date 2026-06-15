@@ -50,18 +50,28 @@ def fetch_speaker(corpus: str, speaker: str, recordings: list[str] | None = None
     src = f"{RSYNC_HOST}/core-{corpus}/core/{speaker}"
     includes = None
     if recordings is not None:
-        includes = [f"{stem}.{ext}" for stem in recordings for ext in ("ult", "param", "wav", "txt")]
+        # Recording stems look like "BL1-002A" (uxssd/upx, session-utt) or "001B"
+        # (uxtd, no session). On the mirror these are "BL1/002A.*" and "001B.*".
+        includes = []
+        for stem in recordings:
+            rel = stem.replace("-", "/", 1)   # "BL1-002A" -> "BL1/002A"; "001B" stays
+            includes += [f"{rel}.{ext}" for ext in ("ult", "param", "wav", "txt")]
     _rsync(src, dest, includes)
     return dest / speaker
 
 
-def fetch_labels(corpus: str) -> Path:
-    """Fetch the forced-aligned phoneme/word labels for a corpus into ``data/raw/labels/``.
+def fetch_labels(corpus: str, recordings: list[str]) -> Path:
+    """Fetch phone/word ``.lab`` files for specific recordings into ``data/raw/labels/``.
 
-    The labels package is small (~80 MB for all three corpora). We pull just the
-    phone/word ``.lab`` files and the pronunciation scores for ``corpus``.
+    We pull only the labels we need (the full label tree is ~12k files). ``recordings``
+    are stems like ``"BL1-002A"``; on the mirror the label file is
+    ``{corpus}/phone_labels/lab/{speaker}-BL1-002A.lab``.
+
+    Note: the sample recordings' labels are already committed under ``data/labels/``, so
+    you usually don't need this — it's here for fetching *new* recordings.
     """
     dest = paths.RAW / "labels"
     src = f"{RSYNC_HOST}/labels-uxtd-uxssd-upx/{corpus}"
-    _rsync(src, dest, includes=["*.lab", "*.csv"])
+    includes = [f"{kind}/lab/*{stem}.lab" for stem in recordings for kind in ("phone_labels", "word_labels")]
+    _rsync(src, dest, includes)
     return dest / corpus
