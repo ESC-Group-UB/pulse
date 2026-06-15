@@ -1,0 +1,15 @@
+# Raw data the student fetches in notebook 00 (we never redistribute UltraSuite)
+data/raw/
+# Cartesian frames the student regenerates in notebook 01 (big, derived)
+data/frames/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+*.ipynb          # notebooks are authored as .py:percent; .ipynb are throwaway
+
+# OS / editor
+.DS_Store
+.vscode/

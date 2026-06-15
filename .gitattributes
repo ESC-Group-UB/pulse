@@ -1,0 +1,7 @@
+# The 94 MB ONNX tongue-pose weight is stored with Git LFS.
+data/weights/*.onnx filter=lfs diff=lfs merge=lfs -text
+
+# Treat the small binary artifacts as binary (no line-ending munging / no diffs).
+data/poses/*.npz binary
+data/ldi_cache/*.pkl binary
+data/features/*.parquet binary
