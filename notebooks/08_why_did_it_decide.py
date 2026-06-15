@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from pulse import paths, classify, viz, exercises
+from pulse import paths, classify, viz
 viz.setup_style()
 
 df, us_cols, audio_cols = classify.load_dataset()
@@ -34,15 +34,34 @@ fusion_proba = classify.loso_proba(df, selective_set)
 # A "rescue" is a genuinely correct (score-5) production that **audio** scores below its
 # operating threshold but **selective fusion** scores above its threshold.
 #
-# 👉 **Your turn.** Build the boolean mask of rescued instances.
+# 👉 **Your turn.** Fill in `find_rescued`: a "rescue" is a production the clinician scored
+# **correct** that **audio** gets wrong but **fusion** gets right. It's one combined condition
+# over the arrays (`is_correct == 1` **and** audio below its threshold **and** fusion at/above
+# its threshold). Run it — the `assert`s confirm every rescue really is a correct, audio-missed one.
 
 # %%
-y = (df.primary_score.values == 5).astype(int)
-ta = classify.youden_threshold(y, audio_proba)
-tf = classify.youden_threshold(y, fusion_proba)
+y = (df.primary_score.values == 5).astype(int)              # 1 = clinician scored it correct
+ta = classify.youden_threshold(y, audio_proba)              # audio model's decision threshold
+tf = classify.youden_threshold(y, fusion_proba)             # fusion model's decision threshold
 
-# 👉 Implement **`find_rescued`** in `pulse/exercises.py` (correct, audio-wrong, fusion-right).
-rescued = exercises.find_rescued(y, audio_proba, ta, fusion_proba, tf)   # ← you implement find_rescued
+def find_rescued(is_correct, audio_proba, audio_threshold, fusion_proba, fusion_threshold):
+    """Boolean mask of rescued productions — all three conditions at once:
+        - is_correct == 1                    (the clinician said it was correct)
+        - audio_proba < audio_threshold      (audio model says "no")
+        - fusion_proba >= fusion_threshold   (fusion model says "yes")
+    Combine them with `&` (elementwise AND on numpy arrays) and return the mask.
+    """
+    # BEGIN SOLUTION
+    return (is_correct == 1) & (audio_proba < audio_threshold) & (fusion_proba >= fusion_threshold)
+    # END SOLUTION
+
+rescued = find_rescued(y, audio_proba, ta, fusion_proba, tf)
+
+# ✅ self-check
+assert rescued.dtype == bool, "find_rescued should return a True/False mask"
+assert y[rescued].all(), "every rescued production should actually be correct (y == 1)"
+assert (audio_proba[rescued] < ta).all() and (fusion_proba[rescued] >= tf).all(), \
+    "a rescue must be one audio scored below its threshold AND fusion scored at/above its threshold"
 
 # "Losses" = the opposite: correct, audio got it, fusion broke it.
 lost = (y == 1) & (audio_proba >= ta) & (fusion_proba < tf)

@@ -6,9 +6,16 @@ productions. You start from raw ultrasound and end at the paper's headline resul
 **selective fusion of tongue movement and audio beats audio alone** at telling a
 correct production from a disordered one.
 
-This repo is built as a **summer-project lab manual**, not a black box. Each notebook
-explains an idea, asks you to fill in one small piece (`# TODO`), and immediately plots
-the result so you can see whether you got it right.
+This repo is a **summer-project lab manual** that mirrors how a real ML project actually
+goes:
+
+- **Notebooks 0–2 — get the data.** Use the public **UltraSuite** dataset and the toolkit
+  that ships with it (`ustools`, vendored in this repo) to turn raw ultrasound into tongue
+  "poses". You drive existing tools here — no reinventing file readers or signal processing.
+- **Notebooks 3–8 — do the science.** Here *you* write the code: the **feature engineering**
+  (turning tongue movement into numbers) and the **machine learning**. Each of these
+  notebooks has exactly one function for you to fill in, with a docstring spec, a
+  self-checking `assert`, and an immediate plot so you know whether you got it right.
 
 > **You do not need a GPU.** The tongue-tracking model runs on your CPU. You also don't
 > need to process all of UltraSuite (it's ~380 GB) — you fetch a few recordings, and the
@@ -16,20 +23,23 @@ the result so you can see whether you got it right.
 
 ## The 9 notebooks
 
-| # | Notebook | What you'll do |
-|---|----------|----------------|
-| 00 | `setup_and_fetch`        | See what UltraSuite is; fetch a few recordings over rsync |
-| 01 | `ultrasound_to_image`    | Turn the raw ultrasound "fan" into a tongue picture (polar→Cartesian) |
-| 02 | `find_the_tongue`        | Run the pose model **on your CPU** to find 16 tongue keypoints |
-| 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using the forced-aligned labels; 5 time-bins |
-| 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature |
-| 05 | `audio_features`         | The acoustic side: MFCCs, spectral features, formants |
-| 06 | `selective_fusion`       | The main result: LOSO scoring, **AUC 0.687 → 0.725** |
-| 07 | `seeing_the_difference`  | LDI & workspace maps: TD ≈ 78° vs SSD ≈ 11° (+ a stats-rigor exercise) |
-| 08 | `why_did_it_decide`      | SHAP + the 68 "rescued" covert-contrast productions |
+| # | Notebook | What you'll do | You code? |
+|---|----------|----------------|:--:|
+| 00 | `setup_and_fetch`        | Fetch a few recordings; read them with the `ustools` toolkit | — |
+| 01 | `ultrasound_to_image`    | Use the toolkit to "unfan" raw ultrasound into a tongue picture | — |
+| 02 | `find_the_tongue`        | Run the provided pose model **on your CPU** → 16 tongue keypoints | — |
+| 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using forced-aligned labels; 5 time-bins | ✏️ |
+| 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature | ✏️ |
+| 05 | `audio_features`         | The acoustic side: MFCCs, spectral features, formants | ✏️ |
+| 06 | `selective_fusion`       | The main result: LOSO scoring, **AUC 0.687 → 0.725** | ✏️ |
+| 07 | `seeing_the_difference`  | LDI & workspace maps: TD ≈ 78° vs SSD ≈ 11° (+ a stats-rigor check) | ✏️ |
+| 08 | `why_did_it_decide`      | SHAP + the 68 "rescued" covert-contrast productions | ✏️ |
+
+✏️ = there's one function for you to fill in (look for `raise NotImplementedError`); a
+self-checking `assert` right after tells you when it's correct.
 
 Notebooks are plain `.py` files with `# %%` cell markers — open them in VS Code (or
-Jupyter) and "Run Cell". Solutions live on a separate `solutions` branch.
+Jupyter) and "Run Cell". Fully-worked solutions live on a separate `solutions` branch.
 
 ## Setup
 

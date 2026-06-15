@@ -18,7 +18,7 @@ import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, ldi, poses, viz, exercises
+from pulse import paths, ldi, poses, viz
 viz.setup_style()
 
 def as_kp(obj):
@@ -33,15 +33,46 @@ print("typically-developing keypoints:", {k: v.shape for k, v in list(td.items()
 
 # %% [markdown]
 # ### Compute the LDI
-# 👉 **Your turn.** Implement **`lingual_differentiation`** in `pulse/exercises.py`. For each
-# keypoint, `ldi.position_pc1` gives its main direction of variation `(dx, dy)`; turn that
-# into an angle (folded to 0–90°) and the LDI is the spread max − min. Re-run this cell.
+# 👉 **Your turn.** Each tongue keypoint wobbles around as the child says /r/ many times.
+# `ldi.position_pc1(points)` finds the **main direction** that cloud of points spreads in,
+# and hands it back as a little arrow `(dx, dy)`. The *angle* of that arrow is
+# `np.degrees(np.arctan2(dy, dx))`; we `abs()` both parts so an arrow and its opposite count
+# the same (giving 0–90°). The **LDI** is just how spread out those 11 angles are:
+# `max(angles) − min(angles)`. Fill it in — the `assert`s check you reproduced TD≈78°, SSD≈11°.
 
 # %%
-td_ldi, td_angles = exercises.lingual_differentiation(td)     # ← you implement lingual_differentiation
-ssd_ldi, ssd_angles = exercises.lingual_differentiation(ssd)
+def lingual_differentiation(kp_points):
+    """How much the 11 keypoints' motion directions fan out, in degrees.
+
+    `kp_points` is {keypoint_index: (N, 2) positions}. For each keypoint 0..10 that has at
+    least 10 points:
+      1. main direction:  pc1, _ = ldi.position_pc1(points)     # pc1 is an (dx, dy) arrow
+      2. its angle 0–90°: np.degrees(np.arctan2(abs(pc1[1]), abs(pc1[0])))
+    Collect those angles in a list; the LDI is max(angles) - min(angles).
+    Return (ldi_degrees, angles). If fewer than 3 keypoints qualify, return (float("nan"), []).
+    """
+    # BEGIN SOLUTION
+    angles = []
+    for kp in range(11):
+        pts = kp_points.get(kp)
+        if pts is None or len(pts) < 10:
+            continue
+        pc1, _ = ldi.position_pc1(pts)
+        angles.append(np.degrees(np.arctan2(abs(pc1[1]), abs(pc1[0]))))
+    if len(angles) < 3:
+        return float("nan"), []
+    return float(max(angles) - min(angles)), angles
+    # END SOLUTION
+
+td_ldi, td_angles = lingual_differentiation(td)
+ssd_ldi, ssd_angles = lingual_differentiation(ssd)
 print(f"  TD  LDI = {td_ldi:.1f}°   (paper: 78°)")
 print(f"  SSD LDI = {ssd_ldi:.1f}°   (paper: 11°)")
+
+# ✅ self-check
+assert 0 <= td_ldi <= 90 and 0 <= ssd_ldi <= 90, "an angle spread should be between 0 and 90°"
+assert td_ldi > ssd_ldi, "typical /r/ should be MORE differentiated (bigger LDI) than disordered /r/"
+assert td_ldi > 60 and ssd_ldi < 30, f"expected roughly TD≈78°, SSD≈11° — you got {td_ldi:.0f}°, {ssd_ldi:.0f}°"
 
 # %% [markdown]
 # ### Picture it: per-keypoint variation directions
@@ -81,7 +112,7 @@ def bootstrap_ldi(cloud, n=300):
     vals = []
     for _ in range(n):
         boot = {kp: pts[rng.integers(0, len(pts), len(pts))] for kp, pts in cloud.items() if len(pts) >= 10}
-        v, _ = exercises.lingual_differentiation(boot)
+        v, _ = lingual_differentiation(boot)
         if not np.isnan(v):
             vals.append(v)
     return np.percentile(vals, [2.5, 50, 97.5])

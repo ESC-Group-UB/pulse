@@ -1,0 +1,6 @@
+This `ustools/` directory is a vendored subset of the official UltraSuite toolkit:
+  https://github.com/UltraSuite/ultrasuite-tools
+  © 2018 Aciel Eshky, University of Edinburgh — Apache License 2.0 (see LICENSE.txt)
+
+Included unmodified: read_core_files.py, transform_ultrasound.py.
+The full toolkit has more (speech features, VAD, …) with heavier dependencies we don't need.

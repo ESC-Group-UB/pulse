@@ -19,7 +19,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, poses, io, segment, viz, exercises
+from pulse import paths, poses, io, segment, viz
 viz.setup_style()
 
 # A sample recording we ship poses + labels for.
@@ -50,18 +50,38 @@ plt.show()
 
 # %% [markdown]
 # ### Slice one phoneme out
-# 👉 **Your turn.** Implement **`seconds_to_frames`** in `pulse/exercises.py` (seconds →
-# integer frame indices, clamped to the recording). The whole pipeline's segmentation uses
-# it, so once you write it, `segment.segment_recording` below works too. Re-run this cell.
+# 👉 **Your turn — your first bit of code!** A phoneme happens from `start_s` to `end_s`
+# *seconds*, but the poses are indexed by *frame number*. The video runs at `fps` frames per
+# second, so a frame number is just `seconds × fps`, rounded down to a whole frame. Fill in
+# the body of `seconds_to_frames` below, then run the cell — the `assert` checks your answer.
 
 # %%
-target = next(s for s in all_labels if s.phoneme == "r")   # first /r/
-print(f'/r/ runs {target.start_s:.3f}–{target.end_s:.3f} s')
+target = next(s for s in all_labels if s.phoneme == "r")   # the first /r/ in this recording
+print(f"/r/ runs {target.start_s:.3f}–{target.end_s:.3f} s, at {fps:.0f} frames/sec")
 
-start_frame, end_frame = exercises.seconds_to_frames(target.start_s, target.end_s, fps, len(p))
+def seconds_to_frames(start_s, end_s, fps, n_total):
+    """Convert a phoneme's start/end time (seconds) to start/end frame indices.
 
+    Steps:
+      1. frame number = int(time_in_seconds * fps)   ← int() rounds down to a whole frame
+      2. keep both indices inside the recording: between 0 and n_total
+      3. make sure end is at least start + 1 (so the slice has ≥ 1 frame)
+    Return (start_frame, end_frame); end is exclusive, like a Python slice p[start:end].
+    """
+    # BEGIN SOLUTION
+    start_frame = max(0, min(int(start_s * fps), n_total - 1))
+    end_frame = max(start_frame + 1, min(int(end_s * fps), n_total))
+    return start_frame, end_frame
+    # END SOLUTION
+
+start_frame, end_frame = seconds_to_frames(target.start_s, target.end_s, fps, len(p))
 segment_poses = p[start_frame:end_frame]
-print(f"sliced frames {start_frame}–{end_frame}  ->  {len(segment_poses)} frames of tongue")
+
+# ✅ self-check — does your answer make sense?
+assert 0 <= start_frame < end_frame <= len(p), "frame indices are out of order or out of range"
+assert abs((end_frame - start_frame) / fps - target.duration_s) < 0.05, \
+    "the number of frames doesn't match the phoneme's duration — check the '× fps' step"
+print(f"✓ nice! sliced frames {start_frame}–{end_frame}  →  {len(segment_poses)} frames of /r/")
 
 # The helper does exactly this (plus a length check) for all targets:
 instances = segment.segment_recording(rid, lab_path, p, fps)
