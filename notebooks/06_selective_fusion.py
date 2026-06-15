@@ -25,7 +25,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.metrics import roc_curve
 
-from pulse import paths, classify, viz
+from pulse import paths, classify, viz, exercises
 viz.setup_style()
 
 # Load the committed feature tables (all 1,151 scored phonemes, 9 children).
@@ -42,16 +42,15 @@ print(f"{len(df)} phonemes · {df.participant.nunique()} children · "
 # `speed, jerk, path_length, displacement, excursion, normalized_jerk`.
 
 # %%
-# TODO: build `kinematic_cols`: the ultrasound columns (us_cols) whose name contains any
-#       of the kinematic keywords in classify.KINEMATIC. Then selective = audio + kinematic.
-kinematic_cols = [c for c in us_cols if any(k in c for k in classify.KINEMATIC)]
-# END TODO
+# 👉 Implement **`selective_columns`** in `pulse/exercises.py` (audio + the kinematic
+#    ultrasound columns). Re-run this cell.
+selective = exercises.selective_columns(us_cols, audio_cols)   # ← you implement selective_columns
 
 sets = {
     "Ultrasound": us_cols,
     "Audio": audio_cols,
     "Naive fusion": audio_cols + us_cols,
-    "Selective fusion": audio_cols + kinematic_cols,
+    "Selective fusion": selective,
 }
 print({k: len(v) for k, v in sets.items()})
 

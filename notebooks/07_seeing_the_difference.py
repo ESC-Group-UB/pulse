@@ -18,7 +18,7 @@ import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, ldi, poses, viz
+from pulse import paths, ldi, poses, viz, exercises
 viz.setup_style()
 
 def as_kp(obj):
@@ -33,29 +33,15 @@ print("typically-developing keypoints:", {k: v.shape for k, v in list(td.items()
 
 # %% [markdown]
 # ### Compute the LDI
-# 👉 **Your turn.** For each keypoint, `ldi.position_pc1` gives its main direction of
-# variation `(dx, dy)`. Turn that into an angle in degrees (folded to 0–90°), then the LDI
-# is the spread = max − min across keypoints.
+# 👉 **Your turn.** Implement **`lingual_differentiation`** in `pulse/exercises.py`. For each
+# keypoint, `ldi.position_pc1` gives its main direction of variation `(dx, dy)`; turn that
+# into an angle (folded to 0–90°) and the LDI is the spread max − min. Re-run this cell.
 
 # %%
-def my_ldi(kp_points):
-    angles = []
-    for kp in range(11):
-        if kp not in kp_points or len(kp_points[kp]) < 10:
-            continue
-        pc1, _ = ldi.position_pc1(kp_points[kp])
-        # TODO: angle of (pc1[0], pc1[1]) in degrees, folded to 0–90° (use abs on both
-        #       components so a line and its flip count the same): np.degrees(np.arctan2(|y|,|x|))
-        angles.append(np.degrees(np.arctan2(abs(pc1[1]), abs(pc1[0]))))
-        # END TODO
-    return max(angles) - min(angles), angles
-
-td_ldi, td_angles = my_ldi(td)
-ssd_ldi, ssd_angles = my_ldi(ssd)
+td_ldi, td_angles = exercises.lingual_differentiation(td)     # ← you implement lingual_differentiation
+ssd_ldi, ssd_angles = exercises.lingual_differentiation(ssd)
 print(f"  TD  LDI = {td_ldi:.1f}°   (paper: 78°)")
 print(f"  SSD LDI = {ssd_ldi:.1f}°   (paper: 11°)")
-# the library agrees:
-print(f"  (library: TD {ldi.lingual_differentiation(td)[0]:.1f}°, SSD {ldi.lingual_differentiation(ssd)[0]:.1f}°)")
 
 # %% [markdown]
 # ### Picture it: per-keypoint variation directions
@@ -95,7 +81,7 @@ def bootstrap_ldi(cloud, n=300):
     vals = []
     for _ in range(n):
         boot = {kp: pts[rng.integers(0, len(pts), len(pts))] for kp, pts in cloud.items() if len(pts) >= 10}
-        v, _ = ldi.lingual_differentiation(boot)
+        v, _ = exercises.lingual_differentiation(boot)
         if not np.isnan(v):
             vals.append(v)
     return np.percentile(vals, [2.5, 50, 97.5])

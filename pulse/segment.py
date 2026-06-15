@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .io import PhonemeSegment, phoneme_instances, read_lab
+from .exercises import seconds_to_frames  # you implement this in notebook 03
 
 TARGET_PHONES = ("r", "k", "g")
 
@@ -37,17 +38,6 @@ class Instance:
     @property
     def n_frames(self) -> int:
         return self.end_frame - self.start_frame
-
-
-def seconds_to_frames(start_s: float, end_s: float, fps: float, n_total: int) -> tuple[int, int]:
-    """Convert a (start, end) time window in seconds to clamped frame indices.
-
-    Matches the paper exactly: ``int(start_s * fps)`` (truncate, not round), then
-    clamp into ``[0, n_total]`` and guarantee at least one frame.
-    """
-    sf = max(0, min(int(start_s * fps), n_total - 1))
-    ef = max(sf + 1, min(int(end_s * fps), n_total))
-    return sf, ef
 
 
 def bin_boundaries(start_frame: int, end_frame: int, n_bins: int = 5) -> list[tuple[int, int]]:

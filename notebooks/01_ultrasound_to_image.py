@@ -14,7 +14,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, io, transforms, viz
+from pulse import paths, io, transforms, viz, exercises
 viz.setup_style()
 
 # Grab a recording you fetched in notebook 00.
@@ -45,22 +45,11 @@ plt.show()
 # settings from the `.param` file. It returns the image with the probe at the *top*; for
 # the tongue to point **up** the way clinicians view it, we rotate 90° counter-clockwise.
 #
-# 👉 **Your turn.** Reconstruct the Cartesian frame and rotate it so the tongue points up.
+# 👉 **Your turn.** Implement **`reconstruct_frame`** in `pulse/exercises.py` (unfan with
+# `transforms.polar_to_cartesian`, then rotate so the tongue points up). Re-run this cell.
 
 # %%
-# TODO: (1) call transforms.polar_to_cartesian on raw[frame_idx] with the probe geometry
-#           from `param` (NumVectors, PixPerVector, Angle, ZeroOffset) and pixels_per_mm=1.0;
-#       (2) rotate the result 90° counter-clockwise with np.rot90(..., 1) so the tongue is up.
-cart = transforms.polar_to_cartesian(
-    raw[frame_idx],
-    num_vectors=int(param["NumVectors"]),
-    pix_per_vector=int(param["PixPerVector"]),
-    angle=float(param["Angle"]),
-    zero_offset=float(param["ZeroOffset"]),
-    pixels_per_mm=1.0,
-)[0]
-tongue_up = np.rot90(cart, 1)
-# END TODO
+tongue_up = exercises.reconstruct_frame(raw[frame_idx], param)   # ← you implement reconstruct_frame
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 axes[0].imshow(raw[frame_idx].T, cmap="gray", aspect="auto"); axes[0].set_title("raw (polar)")
