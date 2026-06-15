@@ -19,7 +19,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, poses, io, segment, viz
+from pulse import paths, poses, io, segment, viz, exercises
 viz.setup_style()
 
 # A sample recording we ship poses + labels for.
@@ -50,16 +50,15 @@ plt.show()
 
 # %% [markdown]
 # ### Slice one phoneme out
-# 👉 **Your turn.** Convert a phoneme's start/end **time in seconds** into **frame
-# indices** so we can slice the pose array. The rule (matching the paper): multiply by
-# the frame rate and truncate to an integer.
+# 👉 **Your turn.** Implement **`seconds_to_frames`** in `pulse/exercises.py` (seconds →
+# integer frame indices, clamped to the recording). The whole pipeline's segmentation uses
+# it, so once you write it, `segment.segment_recording` below works too. Re-run this cell.
 
 # %%
 target = next(s for s in all_labels if s.phoneme == "r")   # first /r/
 print(f'/r/ runs {target.start_s:.3f}–{target.end_s:.3f} s')
 
-# TODO: turn start/end seconds into integer frame indices (int(seconds * fps)).
-raise NotImplementedError("👆 your code here — see the TODO above")
+start_frame, end_frame = exercises.seconds_to_frames(target.start_s, target.end_s, fps, len(p))
 
 segment_poses = p[start_frame:end_frame]
 print(f"sliced frames {start_frame}–{end_frame}  ->  {len(segment_poses)} frames of tongue")

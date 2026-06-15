@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from pulse import paths, classify, viz
+from pulse import paths, classify, viz, exercises
 viz.setup_style()
 
 df, us_cols, audio_cols = classify.load_dataset()
@@ -41,9 +41,8 @@ y = (df.primary_score.values == 5).astype(int)
 ta = classify.youden_threshold(y, audio_proba)
 tf = classify.youden_threshold(y, fusion_proba)
 
-# TODO: rescued = truly correct (y==1) AND audio says no (audio_proba < ta)
-#       AND fusion says yes (fusion_proba >= tf).
-raise NotImplementedError("👆 your code here — see the TODO above")
+# 👉 Implement **`find_rescued`** in `pulse/exercises.py` (correct, audio-wrong, fusion-right).
+rescued = exercises.find_rescued(y, audio_proba, ta, fusion_proba, tf)   # ← you implement find_rescued
 
 # "Losses" = the opposite: correct, audio got it, fusion broke it.
 lost = (y == 1) & (audio_proba >= ta) & (fusion_proba < tf)

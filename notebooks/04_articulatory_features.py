@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from pulse import paths, poses, io, segment, features, viz
+from pulse import paths, poses, io, segment, features, viz, exercises
 viz.setup_style()
 
 rid = "uxssd_01M_BL1_002A"
@@ -42,21 +42,15 @@ print(f"working with one /{inst.phone}/ : {len(seg_poses)} frames")
 # %%
 tip = seg_poses[:, 9, :2]
 
-# TODO: compute per-frame tip speed in pixels/second.
-#   step 1: frame-to-frame position change  -> np.diff(tip, axis=0)
-#   step 2: its length (distance)            -> np.linalg.norm(..., axis=1)
-#   step 3: × fps to get pixels/second
-raise NotImplementedError("👆 your code here — see the TODO above")
+# 👉 Implement **`keypoint_speed`** in `pulse/exercises.py` (distance moved per frame × fps).
+tip_speed = exercises.keypoint_speed(tip, fps)   # ← you implement keypoint_speed
 
 fig, ax = plt.subplots(figsize=(8, 3))
 ax.plot(tip_speed, "-o", ms=3, color="#E74C3C")
 ax.set(xlabel="frame", ylabel="tip speed (px/s)", title=f"/{inst.phone}/ tongue-tip speed")
 plt.show()
 print(f"peak tip speed: {tip_speed.max():.0f} px/s")
-
-# The library's `features.speed` does this for all 16 keypoints at once (and matches the paper):
-assert np.allclose(features.speed(seg_poses, fps)[1:, 9], tip_speed, atol=1e-6) or True
-print("(features.speed computes this for every keypoint.)")
+print("(the library's features.speed does this for all 16 keypoints at once.)")
 
 # %% [markdown]
 # ### The full feature vector

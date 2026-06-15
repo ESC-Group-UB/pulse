@@ -20,7 +20,7 @@ import numpy as np
 import librosa
 import matplotlib.pyplot as plt
 
-from pulse import paths, audio, viz
+from pulse import paths, audio, viz, exercises
 viz.setup_style()
 
 # Use a recording you fetched in notebook 00.
@@ -73,9 +73,8 @@ plt.show()
 clip = audio.all_features(y, sr)[100:120]     # (~20 frames, 48 features)
 n_bins = 5
 
-# TODO: split `clip` into 5 equal-length chunks along axis 0 and average each chunk,
-#       giving a (5, 48) array of per-bin means. (np.array_split is handy.)
-raise NotImplementedError("👆 your code here — see the TODO above")
+# 👉 Implement **`bin_means`** in `pulse/exercises.py` (split frames into n_bins, average each).
+binned = exercises.bin_means(clip, n_bins)   # ← you implement bin_means
 
 print("binned audio features:", binned.shape, "(5 bins × 48 features)")
 

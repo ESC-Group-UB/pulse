@@ -28,7 +28,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 import pulse
-from pulse import paths, io, fetch, viz
+from pulse import paths, io, fetch, viz, exercises
 
 viz.setup_style()
 
@@ -89,8 +89,9 @@ plt.show()
 # which tells us how the bytes are laid out: how many **scanlines** per frame and how
 # many depth samples per scanline.
 #
-# 👉 **Your turn.** Using the parameters, compute how many ultrasound **frames** the
-# `.ult` file contains. Each frame is `NumVectors × PixPerVector` bytes.
+# 👉 **Your turn.** Open `pulse/exercises.py` and implement **`count_frames`** — how many
+# ultrasound frames are in the `.ult` file. Each frame is `NumVectors × PixPerVector` bytes.
+# Then re-run this cell.
 
 # %%
 param = io.read_param(stem.with_suffix(".param"))
@@ -100,9 +101,7 @@ raw_bytes = np.fromfile(stem.with_suffix(".ult"), dtype=np.uint8)
 n_scanlines = int(param["NumVectors"])
 n_depth = int(param["PixPerVector"])
 
-# TODO: a .ult file is a flat list of bytes; each frame uses (n_scanlines * n_depth)
-#       of them. Compute the number of complete frames in `raw_bytes`.
-raise NotImplementedError("👆 your code here — see the TODO above")
+n_frames = exercises.count_frames(raw_bytes, n_scanlines, n_depth)   # ← you implement count_frames
 
 print(f"frame shape: {n_scanlines} scanlines × {n_depth} deep")
 print(f"number of frames: {n_frames}")

@@ -17,7 +17,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, dlc, poses, viz
+from pulse import paths, dlc, poses, viz, exercises
 viz.setup_style()
 
 # Load the frames you reconstructed in notebook 01.
@@ -45,9 +45,10 @@ print("heatmap shape (batch, h, w, 16 keypoints):", heatmap.shape)
 
 tip_channel = 10
 
-# 👉 **Your turn.** Find the (row, col) of the brightest pixel in the tip's heatmap.
-# TODO: use np.argmax + np.unravel_index on heatmap[0, :, :, tip_channel] to get (row, col).
-raise NotImplementedError("👆 your code here — see the TODO above")
+# 👉 **Your turn.** Implement **`brightest_pixel`** in `pulse/exercises.py` (the (row, col) of
+# a heatmap channel's max). Re-run this cell.
+hm = heatmap[0, :, :, tip_channel]
+row, col = exercises.brightest_pixel(hm)   # ← you implement brightest_pixel
 
 # The decoder scales that grid location back up to image pixels (stride 8) + offset.
 decoded = dlc.decode_heatmaps(heatmap, locref)[0]   # (16, 3)

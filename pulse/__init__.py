@@ -13,6 +13,7 @@ from . import (  # noqa: F401
     audio,
     classify,
     dlc,
+    exercises,
     features,
     fetch,
     io,
@@ -25,7 +26,7 @@ from . import (  # noqa: F401
 )
 
 __all__ = [
-    "audio", "classify", "dlc", "features", "fetch", "io", "ldi",
+    "audio", "classify", "dlc", "exercises", "features", "fetch", "io", "ldi",
     "paths", "poses", "segment", "transforms", "viz",
 ]
 

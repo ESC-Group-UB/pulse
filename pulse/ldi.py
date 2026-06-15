@@ -34,26 +34,6 @@ def position_pc1(positions: np.ndarray) -> tuple[np.ndarray, float]:
     return pc1, frac
 
 
-def lingual_differentiation(kp_points: dict[int, np.ndarray], min_obs: int = 10) -> tuple[float, list[float]]:
-    """LDI = angular spread of per-keypoint PC1 directions. ``-> (degrees, per_kp_angles)``.
-
-    Args:
-        kp_points: ``{kp_index: (N, 2) positions}`` for the 11 surface keypoints.
-        min_obs: skip keypoints with fewer than this many observations.
-    """
-    angles = []
-    for kp in range(11):
-        pts = kp_points.get(kp)
-        if pts is None or len(pts) < min_obs:
-            continue
-        pc1, _ = position_pc1(pts)
-        # PC1 is a line (no preferred sign), so fold into [0, 90] degrees.
-        angles.append(np.degrees(np.arctan2(abs(pc1[1]), abs(pc1[0]))))
-    if len(angles) < 3:
-        return np.nan, []
-    return float(max(angles) - min(angles)), angles
-
-
 def hull_area(points: np.ndarray) -> float:
     """Convex-hull area of a ``(N, 2)`` cloud (0 if degenerate)."""
     from scipy.spatial import ConvexHull
