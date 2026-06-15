@@ -58,15 +58,15 @@ def formants(audio: np.ndarray, sr: int = SAMPLE_RATE, order: int = 14) -> np.nd
     Standard recipe: pre-emphasis, Hamming window, fit an all-pole (LPC) filter,
     and read the formants off the angles of its roots (200-5000 Hz band).
     """
-    from scipy.signal import lpc as scipy_lpc
+    import librosa
 
     n_frames = 1 + (len(audio) - N_FFT) // HOP_LENGTH
     out = np.full((n_frames, 3), np.nan)
     for i in range(n_frames):
         frame = audio[i * HOP_LENGTH : i * HOP_LENGTH + N_FFT]
-        win = lfilter([1, -0.97], 1, frame) * np.hamming(len(frame))
+        win = (lfilter([1, -0.97], 1, frame) * np.hamming(len(frame))).astype(np.float64)
         try:
-            a = scipy_lpc(win, order)
+            a = librosa.lpc(win, order=order)
         except Exception:
             continue
         roots = np.roots(a)
