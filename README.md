@@ -33,10 +33,17 @@ Jupyter) and "Run Cell". Solutions live on a separate `solutions` branch.
 
 ## Setup
 
+**Prerequisites** (install once):
+- [`uv`](https://docs.astral.sh/uv/) — manages the Python environment
+- `git-lfs` — the 94 MB pose model is stored with Git LFS (`sudo apt install git-lfs`, or `brew install git-lfs`)
+- `rsync` — notebook 00 fetches a couple of raw UltraSuite recordings from the public
+  Edinburgh mirror over rsync (`sudo apt install rsync`, or `brew install rsync`; preinstalled
+  on macOS/most Linux). *Only notebooks 00–02 need it* — the rest run from committed data offline.
+
 ```bash
-git lfs install            # the 94 MB pose model is stored with Git LFS
-git lfs pull               # download it
-uv sync                    # install everything (CPU-only)
+git lfs install            # enable Git LFS
+git lfs pull               # download the pose model
+uv sync                    # install the Python deps (CPU-only)
 ```
 
 Then open `notebooks/00_setup_and_fetch.py` and start running cells.
