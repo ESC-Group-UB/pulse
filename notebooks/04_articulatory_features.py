@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from pulse import paths, poses, io, segment, features, viz, exercises
+from pulse import paths, poses, io, segment, features, viz
 viz.setup_style()
 
 rid = "uxssd_01M_BL1_002A"
@@ -35,22 +35,37 @@ print(f"working with one /{inst.phone}/ : {len(seg_poses)} frames")
 # Speed is the most basic movement feature. Between two frames the tongue tip moves some
 # distance; divide by the time between frames and you have its speed.
 #
-# 👉 **Your turn.** Compute the tongue tip's speed per frame. The tip is keypoint 9; its
-# position over time is `seg_poses[:, 9, :2]`. Speed = (distance moved between frames) ×
-# (frames per second).
+# 👉 **Your turn.** Fill in `keypoint_speed` below. The tip is keypoint 9; its position over
+# the phoneme is `seg_poses[:, 9, :2]`, an array of `(x, y)` per frame. Run it — the
+# `assert`s check your answer (including: a tongue that never moves should have speed 0).
 
 # %%
-tip = seg_poses[:, 9, :2]
+tip = seg_poses[:, 9, :2]   # (T, 2): the tongue tip's (x, y) each frame
 
-# 👉 Implement **`keypoint_speed`** in `pulse/exercises.py` (distance moved per frame × fps).
-tip_speed = exercises.keypoint_speed(tip, fps)   # ← you implement keypoint_speed
+def keypoint_speed(positions, fps):
+    """Speed of one keypoint over time, in pixels per second.
+
+    `positions` is (T, 2) — an (x, y) per frame. Steps:
+      1. how far it moved between consecutive frames -> np.diff(positions, axis=0)
+      2. the length (distance) of each move           -> np.linalg.norm(..., axis=1)
+      3. × fps to turn 'pixels per frame' into 'pixels per second'
+    Return a (T-1,) array of speeds.
+    """
+    raise NotImplementedError("👉 your code here — fill in this function (see the docstring above)")
+
+tip_speed = keypoint_speed(tip, fps)
+
+# ✅ self-check
+assert len(tip_speed) == len(tip) - 1, "you should get one speed per gap between frames (so T-1 of them)"
+assert (tip_speed >= 0).all(), "speed can't be negative — did you take the length with np.linalg.norm?"
+assert np.allclose(keypoint_speed(np.zeros((5, 2)), fps), 0), "a keypoint that never moves should have speed 0"
 
 fig, ax = plt.subplots(figsize=(8, 3))
 ax.plot(tip_speed, "-o", ms=3, color="#E74C3C")
 ax.set(xlabel="frame", ylabel="tip speed (px/s)", title=f"/{inst.phone}/ tongue-tip speed")
 plt.show()
-print(f"peak tip speed: {tip_speed.max():.0f} px/s")
-print("(the library's features.speed does this for all 16 keypoints at once.)")
+print(f"✓ peak tip speed during this /{inst.phone}/: {tip_speed.max():.0f} px/s")
+print("(the library's features.speed does the same for all 16 keypoints at once.)")
 
 # %% [markdown]
 # ### The full feature vector

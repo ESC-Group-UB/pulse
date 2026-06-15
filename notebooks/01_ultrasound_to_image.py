@@ -20,33 +20,38 @@ import numpy as np
 import matplotlib.pyplot as plt
 from IPython.display import SVG, display
 
-from pulse import paths, io, transforms, viz, exercises
+# the dataset's toolkit does the file reading AND the signal processing for us
+from ustools.read_core_files import read_ultrasound_file, parse_parameter_file
+from ustools.transform_ultrasound import transform_ultrasound
+
+from pulse import paths, viz
 viz.setup_style()
 
 display(SVG(filename=str(paths.REPO_ROOT / "figures" / "ultrasound_geometry.svg")))
 
 # %% [markdown]
-# The one catch is that fan shape: the raw `63 × 412` grid lays the beams out as if they
-# were parallel, but they actually splay apart. So — like the first step of basically every
-# real ultrasound-ML pipeline — we do a little housekeeping: **"unfan"** the grid into a
-# normal image (a `polar → Cartesian` transform). We do this once, and then the rest of the
-# project is the fun machine-learning part.
+# The one catch is that fan shape: the raw `63 × 412` grid stores the beams as if they were
+# parallel, but they actually splay apart. So before any ML we "unfan" it into a normal
+# image (a `polar → Cartesian` transform). This is exactly the kind of fiddly,
+# already-solved signal processing you should **not** reinvent — the dataset's `ustools`
+# toolkit has a `transform_ultrasound` function that does it. We just call it.
 
 # %%
-# Grab a recording you fetched in notebook 00.
+# Load one recording you fetched in notebook 00, using the toolkit.
 ult_files = sorted(paths.RAW.rglob("*.ult"))
 assert ult_files, "No raw data — run notebook 00 (the fetch cell) first."
 stem = ult_files[0].with_suffix("")
-# Build the full recording id from the path: data/raw/uxssd/01M/BL1/002A -> uxssd_01M_BL1_002A
-recording_id = "_".join(stem.relative_to(paths.RAW).parts)
-param = io.read_param(stem.with_suffix(".param"))
-raw = io.read_ult(stem.with_suffix(".ult"), param)
-print(f"{recording_id}: {len(raw)} frames of shape {raw.shape[1:]} (scanlines × depth)")
+recording_id = "_".join(stem.relative_to(paths.RAW).parts)   # uxssd/01M/BL1/002A -> uxssd_01M_BL1_002A
+params = parse_parameter_file(stem.with_suffix(".param")).iloc[0].to_dict()
+flat = read_ultrasound_file(stem.with_suffix(".ult"))
+n_scanlines, n_depth = int(params["NumVectors"]), int(params["PixPerVector"])
+raw = flat[: (flat.size // (n_scanlines * n_depth)) * n_scanlines * n_depth].reshape(-1, n_scanlines, n_depth)
+print(f"{recording_id}: {raw.shape[0]} raw frames of {raw.shape[1]}×{raw.shape[2]}")
 
 # %% [markdown]
 # ### The raw frame looks wrong
-# Here's a single raw frame plotted as-is. You can sort of see structure, but the
-# proportions are all off — this is "polar" data pretending to be a rectangle.
+# Here's a single raw frame plotted as-is — structure is visible but the proportions are
+# all off, because it's "polar" data pretending to be a rectangle.
 
 # %%
 frame_idx = len(raw) // 2
@@ -56,52 +61,48 @@ ax.set(title="raw .ult frame (polar)", xlabel="scanline (beam)", ylabel="depth")
 plt.show()
 
 # %% [markdown]
-# ### Unfan it
-# The helper `transforms.polar_to_cartesian` does the geometry for you, using the probe
-# settings from the `.param` file. It returns the image with the probe at the *top*; for
-# the tongue to point **up** the way clinicians view it, we rotate 90° counter-clockwise.
+# ### Unfan it with the toolkit
+# We hand `transform_ultrasound` the raw frame plus the probe geometry from the `.param`
+# file. It returns the image with the probe at the *top*; to view it the way clinicians do
+# (tongue pointing up) we just rotate 90° counter-clockwise.
 #
-# > 🤓 *The math, if you're curious (totally optional — skip it!).* A stored sample at
-# > (scanline $i$, depth $j$) sits at angle $\varphi = (i - 31)\,\Delta\theta$ from
-# > straight-down and distance $\rho = (j + \text{offset})/\text{ppm}$ from the probe, so in
-# > normal $x$–$y$ pixels it lives at $x = \rho\sin\varphi,\; y = \rho\cos\varphi$.
-# > "Unfanning" just runs that backwards for every output pixel. The helper handles all of it.
-#
-# 👉 **Your turn.** Implement **`reconstruct_frame`** in `pulse/exercises.py` (unfan with
-# `transforms.polar_to_cartesian`, then rotate so the tongue points up). Re-run this cell.
+# > 🤓 *The math, if you're curious (optional).* A stored sample at (scanline $i$, depth
+# > $j$) sits at angle $\varphi = (i-31)\,\Delta\theta$ from straight-down and distance
+# > $\rho = (j+\text{offset})/\text{ppm}$ from the probe, so it lives at
+# > $x=\rho\sin\varphi,\ y=\rho\cos\varphi$. `transform_ultrasound` inverts that for every
+# > output pixel — you don't have to.
 
 # %%
-tongue_up = exercises.reconstruct_frame(raw[frame_idx], param)   # ← you implement reconstruct_frame
+def unfan(frames):
+    """Toolkit unfan + rotate so the tongue points up. (frames: (..., 63, 412) -> (T, H, W))"""
+    cart = transform_ultrasound(
+        frames, num_scanlines=n_scanlines, size_scanline=n_depth,
+        angle=float(params["Angle"]), zero_offset=int(params["ZeroOffset"]), pixels_per_mm=1,
+    )
+    return np.stack([np.rot90(f, 1) for f in cart]).astype(np.uint8)
+
+tongue_up = unfan(raw[frame_idx])[0]
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 axes[0].imshow(raw[frame_idx].T, cmap="gray", aspect="auto"); axes[0].set_title("raw (polar)")
-axes[1].imshow(tongue_up, cmap="gray"); axes[1].set_title(f"reconstructed (Cartesian) {tongue_up.shape}")
+axes[1].imshow(tongue_up, cmap="gray"); axes[1].set_title(f"unfanned (Cartesian) {tongue_up.shape}")
 for a in axes: a.axis("off")
 plt.show()
 
 # %% [markdown]
-# 🎉 That bright curved band is the surface of the tongue. The black notch at the
-# bottom-center is the probe under the chin; the tongue arches above it.
-#
-# ### Make a few frames into a little movie
-# Reconstruct a batch of frames and save them for notebook 02 (where we'll find the
-# tongue keypoints). We also write a short mp4 so you can watch the tongue move.
+# 🎉 That bright curved band is the surface of the tongue; the dark notch at the
+# bottom-center is the probe under the chin. Now let's unfan a chunk of frames and save them
+# for notebook 02 (where we find the tongue keypoints), plus a short video to watch.
 
 # %%
 N = min(150, len(raw))
-batch = transforms.polar_to_cartesian(
-    raw[:N], num_vectors=int(param["NumVectors"]), pix_per_vector=int(param["PixPerVector"]),
-    angle=float(param["Angle"]), zero_offset=float(param["ZeroOffset"]), pixels_per_mm=1.0,
-)
-frames = np.stack([np.rot90(f, 1) for f in batch]).astype(np.uint8)
+frames = unfan(raw[:N])
 print("reconstructed frames:", frames.shape)
 
-# Save for notebook 02 (named by the full recording id so nb 02 can find its poses).
 paths.FRAMES.mkdir(parents=True, exist_ok=True)
 np.save(paths.FRAMES / f"{recording_id}.npy", frames)
-
 out = viz.render_video(frames, None, paths.FRAMES / f"{recording_id}_raw.mp4", fps=24)
 print("wrote", out)
 
 fig, ax = plt.subplots(figsize=(5, 3)); ax.imshow(frames[len(frames)//2], cmap="gray")
-ax.set_title("one reconstructed frame — the tongue is the bright arch"); ax.axis("off"); plt.show()
+ax.set_title("one unfanned frame — the tongue is the bright arch"); ax.axis("off"); plt.show()

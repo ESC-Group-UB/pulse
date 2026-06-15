@@ -18,9 +18,20 @@ from dataclasses import dataclass
 import numpy as np
 
 from .io import PhonemeSegment, phoneme_instances, read_lab
-from .exercises import seconds_to_frames  # you implement this in notebook 03
 
 TARGET_PHONES = ("r", "k", "g")
+
+
+def seconds_to_frames(start_s: float, end_s: float, fps: float, n_total: int) -> tuple[int, int]:
+    """Convert a (start, end) time window in seconds to clamped frame indices.
+
+    ``int(start_s * fps)`` (truncate, not round), then clamp into ``[0, n_total]`` and
+    guarantee at least one frame. (You implement this idea yourself in notebook 03; this
+    copy keeps the rest of the library self-contained.)
+    """
+    sf = max(0, min(int(start_s * fps), n_total - 1))
+    ef = max(sf + 1, min(int(end_s * fps), n_total))
+    return sf, ef
 
 
 @dataclass

@@ -25,7 +25,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.metrics import roc_curve
 
-from pulse import paths, classify, viz, exercises
+from pulse import paths, classify, viz
 viz.setup_style()
 
 # Load the committed feature tables (all 1,151 scored phonemes, 9 children).
@@ -35,16 +35,34 @@ print(f"{len(df)} phonemes · {df.participant.nunique()} children · "
 
 # %% [markdown]
 # ### Build the four feature sets
-# The library separates the *kinematic* (movement) ultrasound columns from the rest.
-#
-# 👉 **Your turn.** Selective fusion = the audio columns **plus** the kinematic ultrasound
-# columns. A column is kinematic if its name contains one of
-# `speed, jerk, path_length, displacement, excursion, normalized_jerk`.
+# 👉 **Your turn — this is the key idea of the whole paper.** Build **selective fusion**:
+# all the audio columns **plus only the *kinematic* (movement)** ultrasound columns. A column
+# is kinematic if its name contains one of the keywords in `classify.KINEMATIC`
+# (`speed, jerk, path_length, displacement, excursion, normalized_jerk`) — that keeps *how the
+# tongue moves* and drops the static *shape/position* features (which mostly encode *which
+# child* it is). Fill in `selective_columns`; the `assert`s check you kept the audio and
+# dropped the static features.
 
 # %%
-# 👉 Implement **`selective_columns`** in `pulse/exercises.py` (audio + the kinematic
-#    ultrasound columns). Re-run this cell.
-selective = exercises.selective_columns(us_cols, audio_cols)   # ← you implement selective_columns
+print("kinematic keywords:", classify.KINEMATIC)
+
+def selective_columns(us_cols, audio_cols):
+    """All audio columns + only the *kinematic* ultrasound columns.
+
+    A column `c` from `us_cols` is kinematic if any keyword in `classify.KINEMATIC` appears
+    in its name — i.e. `any(k in c for k in classify.KINEMATIC)`. Return the audio columns
+    followed by just those kinematic ultrasound columns.
+    """
+    raise NotImplementedError("👉 your code here — fill in this function (see the docstring above)")
+
+selective = selective_columns(us_cols, audio_cols)
+
+# ✅ self-check
+assert set(audio_cols) <= set(selective), "selective fusion must keep ALL the audio columns"
+assert not any("tongue_length" in c or "dorsum_x" in c for c in selective), \
+    "selective fusion must DROP the static shape/position features"
+assert len(audio_cols) < len(selective) < len(audio_cols) + len(us_cols), \
+    "you should keep SOME ultrasound columns (the kinematic ones), but not all of them"
 
 sets = {
     "Ultrasound": us_cols,
@@ -52,7 +70,7 @@ sets = {
     "Naive fusion": audio_cols + us_cols,
     "Selective fusion": selective,
 }
-print({k: len(v) for k, v in sets.items()})
+print("✓", {k: len(v) for k, v in sets.items()})
 
 # %% [markdown]
 # ### Run leave-one-speaker-out (this trains 9×4 = 36 models, ~1–2 min)

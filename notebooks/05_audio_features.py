@@ -20,7 +20,7 @@ import numpy as np
 import librosa
 import matplotlib.pyplot as plt
 
-from pulse import paths, audio, viz, exercises
+from pulse import paths, audio, viz
 viz.setup_style()
 
 # Use a recording you fetched in notebook 00.
@@ -65,18 +65,31 @@ plt.show()
 # Just like the tongue features, we summarize the audio into 5 time-bins per phoneme so
 # the two modalities can be concatenated.
 #
-# 👉 **Your turn.** Given a phoneme's audio-feature frames, split them into 5 equal bins
-# and take each bin's mean.
+# 👉 **Your turn.** Phonemes have different lengths, but the model needs a *fixed-size*
+# summary of each one. Fill in `bin_means`: split the frames into `n_bins` equal chunks
+# along time and average each chunk. Run it — the `assert` checks the output shape.
 
 # %%
 # Pretend this is the audio for one phoneme (a 0.2 s slice).
 clip = audio.all_features(y, sr)[100:120]     # (~20 frames, 48 features)
 n_bins = 5
 
-# 👉 Implement **`bin_means`** in `pulse/exercises.py` (split frames into n_bins, average each).
-binned = exercises.bin_means(clip, n_bins)   # ← you implement bin_means
+def bin_means(per_frame, n_bins=5):
+    """Summarize a (T, F) clip into (n_bins, F).
 
-print("binned audio features:", binned.shape, "(5 bins × 48 features)")
+    `per_frame` is (T frames, F features). Split the T frames into `n_bins` roughly-equal
+    chunks along axis 0 and average each chunk, giving one row per bin.
+    Hint: np.array_split(per_frame, n_bins) splits the rows into n_bins pieces; take each
+          piece's mean over axis=0, then np.stack the results.
+    """
+    raise NotImplementedError("👉 your code here — fill in this function (see the docstring above)")
+
+binned = bin_means(clip, n_bins)
+
+# ✅ self-check
+assert binned.shape == (n_bins, clip.shape[1]), \
+    f"expected shape ({n_bins}, {clip.shape[1]}), got {binned.shape}"
+print(f"✓ binned audio features: {binned.shape}  (5 time-bins × 48 features)")
 
 # %% [markdown]
 # The committed table `data/features/audio_phoneme_features.parquet` has exactly this —

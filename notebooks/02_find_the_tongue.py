@@ -5,19 +5,21 @@
 # along the tongue surface and nearby anatomy in every frame. Those tracked points are
 # the **pose**, and everything downstream is built on them.
 #
-# The tracker is a small neural network (a DeepLabCut ResNet-50) exported to ONNX so it
-# runs on your **CPU** — no GPU needed. It doesn't spit out coordinates directly. For
-# each of the 16 keypoints it produces a little **heatmap**: a blurry blob over where
-# that point probably is. Decoding is the intuitive part:
+# The tracker is a small neural network (a DeepLabCut ResNet-50) that was trained on hand-
+# labelled tongue images and exported to ONNX so it runs on your **CPU** — no GPU needed.
+# It's a tool we *use*, like the toolkit in nb 01; we don't train it here. It doesn't spit
+# out coordinates directly, though. For each of the 16 keypoints it produces a little
+# **heatmap**: a blurry blob over where that point probably is, and we decode the keypoint as
 #
-# > **a keypoint = the brightest pixel of its heatmap** (plus a tiny offset for sub-pixel
-# > precision).
+# > **the brightest pixel of its heatmap** (plus a tiny offset for sub-pixel precision).
+#
+# `pulse.dlc.PoseModel` wraps all of that. Let's look inside it once, then just use it.
 
 # %%
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, dlc, poses, viz, exercises
+from pulse import paths, dlc, poses, viz
 viz.setup_style()
 
 # Load the frames you reconstructed in notebook 01.
@@ -32,11 +34,11 @@ print("loaded pose model:", model._session().get_providers())
 # %% [markdown]
 # ### Peek inside: one keypoint's heatmap
 # Let's run the network on a single frame and look at the raw heatmap for the **tongue
-# tip** (keypoint 10). Bright = "the tip is probably here". The decoded keypoint should
-# sit right on the brightest spot.
+# tip** (keypoint 10). Bright = "the tip is probably here", and the decoded keypoint is just
+# the brightest pixel (`np.argmax`). You don't have to write this — it's how the provided
+# `model.predict` works under the hood.
 
 # %%
-import onnxruntime as ort
 sess = model._session()
 f = frames[len(frames) // 2]
 rgb = np.repeat(f[None, ..., None], 3, axis=-1).astype(np.float32)
@@ -44,11 +46,8 @@ heatmap, locref = sess.run([dlc._HEATMAP, dlc._LOCREF], {"Placeholder:0": rgb})
 print("heatmap shape (batch, h, w, 16 keypoints):", heatmap.shape)
 
 tip_channel = 10
-
-# 👉 **Your turn.** Implement **`brightest_pixel`** in `pulse/exercises.py` (the (row, col) of
-# a heatmap channel's max). Re-run this cell.
 hm = heatmap[0, :, :, tip_channel]
-row, col = exercises.brightest_pixel(hm)   # ← you implement brightest_pixel
+row, col = np.unravel_index(np.argmax(hm), hm.shape)   # brightest pixel = the tip
 
 # The decoder scales that grid location back up to image pixels (stride 8) + offset.
 decoded = dlc.decode_heatmaps(heatmap, locref)[0]   # (16, 3)
