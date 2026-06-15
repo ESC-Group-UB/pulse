@@ -87,7 +87,9 @@ plt.show()
 # ### The `.param` file describes the ultrasound geometry
 # The raw `.ult` file is *just bytes* — to make sense of it we need the `.param` file,
 # which tells us how the bytes are laid out: how many **scanlines** per frame and how
-# many depth samples per scanline.
+# many depth samples per scanline. (A *scanline* is one ultrasound beam; *depth* is how
+# many echo samples we record along it. Notebook 01 has the full picture — for now just
+# know one frame is `NumVectors` scanlines × `PixPerVector` depths.)
 #
 # 👉 **Your turn.** Open `pulse/exercises.py` and implement **`count_frames`** — how many
 # ultrasound frames are in the `.ult` file. Each frame is `NumVectors × PixPerVector` bytes.
