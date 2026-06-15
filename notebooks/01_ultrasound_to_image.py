@@ -1,22 +1,38 @@
 # %% [markdown]
 # # 01 · From raw echoes to a tongue picture
 #
-# The `.ult` file isn't a picture yet. The ultrasound probe sends out 63 thin beams
-# ("scanlines") in a **fan** shape and records an echo strength at 412 depths along
-# each one. So one raw frame is a `63 × 412` grid — but if you just `imshow` it, it
-# looks squashed and wrong, because the beams actually splay out like a hand-fan.
+# We want to *watch* a child's tongue move while they speak. A camera can't see it — the
+# tongue is hidden inside the mouth — so we use **ultrasound**, the same harmless echo
+# imaging used for baby scans. Think of it as **sonar for the tongue**:
 #
-# To get a real tongue image we **"unfan"** it: for every pixel in the output picture
-# we figure out which (beam angle, depth) it corresponds to and copy the echo there.
-# That's the `polar → Cartesian` transform. Let's see it.
+# - The **probe** (held under the chin) fires a tiny pulse of sound and listens. A surface
+#   deeper in the tissue echoes back *later* — that delay tells you how far away it is. One
+#   pulse gives a **scanline**: a column of ~412 echo strengths from shallow to deep. That
+#   "how far in" axis is called **depth**.
+# - The probe fans out **63** of these beams to cover the whole tongue.
+#
+# So one raw frame is just a **63 × 412 grid of brightness** (63 scanlines × 412 depths),
+# and at ~121 frames/second you get a movie. The bright curved streak *is* the surface of
+# the tongue. The diagram makes it concrete:
 
 # %%
 import numpy as np
 import matplotlib.pyplot as plt
+from IPython.display import SVG, display
 
 from pulse import paths, io, transforms, viz, exercises
 viz.setup_style()
 
+display(SVG(filename=str(paths.REPO_ROOT / "figures" / "ultrasound_geometry.svg")))
+
+# %% [markdown]
+# The one catch is that fan shape: the raw `63 × 412` grid lays the beams out as if they
+# were parallel, but they actually splay apart. So — like the first step of basically every
+# real ultrasound-ML pipeline — we do a little housekeeping: **"unfan"** the grid into a
+# normal image (a `polar → Cartesian` transform). We do this once, and then the rest of the
+# project is the fun machine-learning part.
+
+# %%
 # Grab a recording you fetched in notebook 00.
 ult_files = sorted(paths.RAW.rglob("*.ult"))
 assert ult_files, "No raw data — run notebook 00 (the fetch cell) first."
@@ -44,6 +60,12 @@ plt.show()
 # The helper `transforms.polar_to_cartesian` does the geometry for you, using the probe
 # settings from the `.param` file. It returns the image with the probe at the *top*; for
 # the tongue to point **up** the way clinicians view it, we rotate 90° counter-clockwise.
+#
+# > 🤓 *The math, if you're curious (totally optional — skip it!).* A stored sample at
+# > (scanline $i$, depth $j$) sits at angle $\varphi = (i - 31)\,\Delta\theta$ from
+# > straight-down and distance $\rho = (j + \text{offset})/\text{ppm}$ from the probe, so in
+# > normal $x$–$y$ pixels it lives at $x = \rho\sin\varphi,\; y = \rho\cos\varphi$.
+# > "Unfanning" just runs that backwards for every output pixel. The helper handles all of it.
 #
 # 👉 **Your turn.** Implement **`reconstruct_frame`** in `pulse/exercises.py` (unfan with
 # `transforms.polar_to_cartesian`, then rotate so the tongue points up). Re-run this cell.
