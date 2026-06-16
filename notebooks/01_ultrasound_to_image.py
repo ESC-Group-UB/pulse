@@ -74,12 +74,17 @@ plt.show()
 
 # %%
 def unfan(frames):
-    """Toolkit unfan + rotate so the tongue points up. (frames: (..., 63, 412) -> (T, H, W))"""
+    """Toolkit unfan + rotate so the tongue points up. (frames: (..., 63, 412) -> (T, H, W)).
+
+    `pixels_per_mm=2` is the resolution the pose model (notebook 02) was tuned for — it's the
+    value the original project uses. (Use 1 and the image comes out twice as big, which throws
+    the model off.)
+    """
     cart = transform_ultrasound(
         frames, num_scanlines=n_scanlines, size_scanline=n_depth,
-        angle=float(params["Angle"]), zero_offset=int(params["ZeroOffset"]), pixels_per_mm=1,
+        angle=float(params["Angle"]), zero_offset=int(params["ZeroOffset"]), pixels_per_mm=2,
     )
-    return np.stack([np.rot90(f, 1) for f in cart]).astype(np.uint8)
+    return np.rot90(cart, 1, axes=(1, 2)).astype(np.uint8)
 
 tongue_up = unfan(raw[frame_idx])[0]
 
@@ -91,23 +96,16 @@ plt.show()
 
 # %% [markdown]
 # 🎉 That bright curved band is the surface of the tongue; the dark notch at the
-# bottom-center is the probe under the chin. Now let's unfan a chunk of frames and save them
-# for notebook 02 (where we find the tongue keypoints), plus a short video to watch.
-#
-# We grab a window from the **middle** of the recording on purpose: the first second or so
-# is usually the child sitting still before they speak, so the tongue isn't doing anything
-# interesting there.
+# bottom-center is the probe under the chin. Now let's unfan **the whole recording** and save
+# it — notebook 02 will run the tongue tracker over every frame. (This takes ~30 seconds; it's
+# the slow, one-time step of turning a raw recording into something we can analyze.)
 
 # %%
-N = min(150, len(raw))
-start = max(0, len(raw) // 2 - N // 2)          # a window centred on the recording's middle
-frames = unfan(raw[start : start + N])
-print(f"reconstructed frames {start}–{start + N}: {frames.shape}")
+frames = unfan(raw)                                   # every frame, (T, 243, 441)
+print(f"unfanned the whole recording: {frames.shape}")
 
 paths.FRAMES.mkdir(parents=True, exist_ok=True)
-# save the frames + which raw-frame the window starts at (notebook 02 uses it to line up
-# with the committed poses)
-np.savez(paths.FRAMES / f"{recording_id}.npz", frames=frames, start=start)
+np.savez(paths.FRAMES / f"{recording_id}.npz", frames=frames, fps=float(params["FramesPerSec"]))
 out = viz.render_video(frames, None, paths.FRAMES / f"{recording_id}_raw.mp4", fps=24)
 print("wrote", out)
 

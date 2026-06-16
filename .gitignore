@@ -2,6 +2,8 @@
 data/raw/
 # Cartesian frames the student regenerates in notebook 01 (big, derived)
 data/frames/
+# Tongue poses the student computes in notebook 02 (per recording, regenerated)
+data/poses/
 
 # Python
 __pycache__/

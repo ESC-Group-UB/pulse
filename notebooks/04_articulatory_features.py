@@ -23,10 +23,11 @@ import matplotlib.pyplot as plt
 from pulse import paths, poses, io, segment, features, viz
 viz.setup_style()
 
-rid = "uxssd_01M_BL1_002A"
+# The poses you computed in notebook 02, for your recording.
+rid = sorted(paths.POSES.glob("*.npz"))[0].stem
 p = poses.load_poses(rid); fps = poses.pose_fps(rid)
-utt = "-".join(rid.split("_")[1:])
-inst = segment.segment_recording(rid, paths.LABELS / "uxssd" / "phone_labels" / f"{utt}.lab", p, fps)[0]
+corpus = rid.split("_")[0]; utt = "-".join(rid.split("_")[1:])
+inst = segment.segment_recording(rid, paths.LABELS / corpus / "phone_labels" / f"{utt}.lab", p, fps)[0]
 seg_poses = p[inst.start_frame:inst.end_frame]
 print(f"working with one /{inst.phone}/ : {len(seg_poses)} frames")
 
@@ -81,9 +82,14 @@ for k in ["bin0_speed_tip_mean", "bin4_speed_tip_mean", "path_length_tip",
 
 # %% [markdown]
 # ### Do these features separate typical from disordered speech?
-# Here's the real test. Using the **committed feature tables** (all 1,151 scored phonemes
-# plus the typically-developing reference), let's compare one *kinematic* feature between
-# typically-developing (TD) children and the disordered (SSD, scored < 5) productions of /r/.
+# You just computed features for **one** phoneme from **one** recording. To answer the real
+# question we need them for *everyone*. Running the pose model + this feature extraction on all
+# **1,151** scored phonemes from **9 children** would take hours and hundreds of GB of raw
+# data — so we **precomputed** those for you (exactly the way you just did by hand) and ship
+# them in `data/features/`. From here on we use those.
+#
+# Let's compare one *kinematic* feature between typically-developing (TD) children and the
+# disordered (SSD, scored < 5) productions of /r/.
 
 # %%
 ssd = pd.read_parquet(paths.FEATURES / "phoneme_features.parquet")
@@ -102,9 +108,8 @@ ax.set(xlabel="tip normalized jerk (un-smoothness)", ylabel="density",
 plt.show()
 
 # %% [markdown]
-# > **Note on units.** The numbers you computed above are in *pixels*; the committed
-# > tables are in the study's original units (pixels ÷ 10). It's the same method and the
-# > same physics — just a scale — so the *patterns* match even if the raw values differ.
-# > From here on we use the committed tables so your results match the paper exactly.
+# Disordered /r/ is jerkier — a real, interpretable difference in *how the tongue moves*. (Your
+# own hand-computed numbers earlier are at a slightly different scale than the precomputed table,
+# but it's the same method and the same patterns.)
 #
 # Next: notebook 05 — the audio side.

@@ -13,7 +13,7 @@
 # phonemes last different amounts of time; binning gives every one the same-size summary
 # so we can compare them.
 #
-# From here on we use the **committed poses** in `data/poses/` (so you don't need raw data).
+# We use **the poses you computed in notebook 02** — your own work, all the way through.
 
 # %%
 import numpy as np
@@ -22,14 +22,17 @@ import matplotlib.pyplot as plt
 from pulse import paths, poses, io, segment, viz
 viz.setup_style()
 
-# A sample recording we ship poses + labels for.
-rid = "uxssd_01M_BL1_002A"
+# The recording you processed in notebooks 01–02.
+pose_files = sorted(paths.POSES.glob("*.npz"))
+assert pose_files, "No poses yet — run notebook 02 first (it saves them to data/poses/)."
+rid = pose_files[0].stem
 p = poses.load_poses(rid)
 fps = poses.pose_fps(rid)
 
-# Its phoneme labels (utt id uses hyphens: uxssd_01M_BL1_002A -> 01M-BL1-002A).
+# Its phoneme labels (we ship these; utt id uses hyphens: uxssd_01M_BL1_002A -> 01M-BL1-002A).
+corpus = rid.split("_")[0]
 utt = "-".join(rid.split("_")[1:])
-lab_path = paths.LABELS / "uxssd" / "phone_labels" / f"{utt}.lab"
+lab_path = paths.LABELS / corpus / "phone_labels" / f"{utt}.lab"
 all_labels = io.read_lab(lab_path)
 print(f"{rid}: {len(p)} frames @ {fps:.1f} fps; {len(all_labels)} phoneme labels")
 print("first few labels:", [(round(s.start_s, 2), s.phoneme) for s in all_labels[:8]])

@@ -19,16 +19,16 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, dlc, poses, viz
+from pulse import paths, dlc, viz
 viz.setup_style()
 
-# Load the frames you reconstructed in notebook 01.
+# Load the frames you reconstructed in notebook 01 (the whole recording).
 frame_files = sorted(paths.FRAMES.glob("*.npz"))
 assert frame_files, "No frames — run notebook 01 first."
 recording_id = frame_files[0].stem
 data = np.load(frame_files[0])
-frames, start = data["frames"], int(data["start"])   # `start` = where this window sits in the full recording
-print(f"{recording_id}: {frames.shape} (window starting at raw frame {start})")
+frames, fps = data["frames"], float(data["fps"])
+print(f"{recording_id}: {frames.shape} at {fps:.1f} fps")
 
 model = dlc.PoseModel()   # loads tongue_resnet50.onnx on the CPU
 print("loaded pose model:", model._session().get_providers())
@@ -94,23 +94,12 @@ out = viz.render_video(frames, live, paths.FRAMES / f"{recording_id}_pose.mp4", 
 print("wrote", out)
 
 # %% [markdown]
-# ### You just remade our data
-# For the rest of the project we use **precomputed** poses for the whole study (1,151 scored
-# phonemes across 9 children). They were made with this exact model — so the pose you just
-# computed should land right on top of the committed one for the same frame.
+# ### Save your poses
+# You now have tongue poses for **your** recording, for every frame — these are exactly the
+# raw material the rest of the project runs on. Save them so the next notebooks can use them.
 
 # %%
-try:
-    committed = poses.load_poses(recording_id)[start + best]   # same frame, from the shipped poses
-    fig, ax = plt.subplots(figsize=(6, 4))
-    ax.imshow(frames[best], cmap="gray")
-    ax.scatter(live[best, :11, 0], live[best, :11, 1], c="cyan", s=40, label="your live poses")
-    ax.scatter(committed[:11, 0], committed[:11, 1], c="red", s=14, label="committed poses")
-    ax.legend(); ax.set_title("live (you) vs committed — nearly identical"); ax.axis("off")
-    plt.show()
-except (FileNotFoundError, IndexError):
-    print("(no committed pose shipped for this particular recording — that's fine.)")
-
-print("\nOn to notebook 03: cutting out individual phonemes.")
-
-print("\nOn to notebook 03: cutting out individual phonemes.")
+paths.POSES.mkdir(parents=True, exist_ok=True)
+np.savez(paths.POSES / f"{recording_id}.npz", poses=live, fps=fps)
+print(f"saved {live.shape[0]} frames of poses to {paths.POSES / (recording_id + '.npz')}")
+print("\nOn to notebook 03: cutting your recording up into individual phonemes.")
