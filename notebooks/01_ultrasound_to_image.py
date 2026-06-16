@@ -31,9 +31,10 @@ viz.setup_style()
 display(SVG(filename=str(paths.REPO_ROOT / "figures" / "ultrasound_geometry.svg")))
 
 # %% [markdown]
-# The one catch is that fan shape: the raw `63 × 412` grid stores the beams as if they were
-# parallel, but they actually splay apart. So before any ML we "unfan" it into a normal
-# image (a `polar → Cartesian` transform). This is exactly the kind of fiddly,
+# The catch is how it's stored: the raw `63 × 412` grid is the 63 beams **stacked
+# side-by-side in a rectangle**, as if they were parallel — but the probe actually sprays
+# them out in a *fan*. So before any ML we have to **fan the beams out** into their real
+# positions (a `polar → Cartesian` transform). This is exactly the kind of fiddly,
 # already-solved signal processing you should **not** reinvent — the dataset's `ustools`
 # toolkit has a `transform_ultrasound` function that does it. We just call it.
 
@@ -51,8 +52,9 @@ print(f"{recording_id}: {raw.shape[0]} raw frames of {raw.shape[1]}×{raw.shape[
 
 # %% [markdown]
 # ### The raw frame looks wrong
-# Here's a single raw frame plotted as-is — structure is visible but the proportions are
-# all off, because it's "polar" data pretending to be a rectangle.
+# Here's a single raw frame plotted as-is: 63 scanlines stacked side-by-side, 412 deep. You
+# can sort of make out structure, but the proportions are all wrong — the beams haven't been
+# fanned out into their real positions yet.
 
 # %%
 frame_idx = len(raw) // 2
@@ -62,7 +64,7 @@ ax.set(title="raw .ult frame (polar)", xlabel="scanline (beam)", ylabel="depth")
 plt.show()
 
 # %% [markdown]
-# ### Unfan it with the toolkit
+# ### Fan the beams out with the toolkit
 # We hand `transform_ultrasound` the raw frame plus the probe geometry from the `.param`
 # file. It returns the image with the probe at the *top*; to view it the way clinicians do
 # (tongue pointing up) we just rotate 90° counter-clockwise.
@@ -74,8 +76,9 @@ plt.show()
 # > output pixel — you don't have to.
 
 # %%
-def unfan(frames):
-    """Toolkit unfan + rotate so the tongue points up. (frames: (..., 63, 412) -> (T, H, W)).
+def fan(frames):
+    """Fan the raw scanlines out into a real image, then rotate so the tongue points up.
+    (frames: ``(..., 63, 412)`` -> ``(T, H, W)``).
 
     `pixels_per_mm=2` is the resolution the pose model (notebook 02) was tuned for — it's the
     value the original project uses. (Use 1 and the image comes out twice as big, which throws
@@ -87,24 +90,24 @@ def unfan(frames):
     )
     return np.rot90(cart, 1, axes=(1, 2)).astype(np.uint8)
 
-tongue_up = unfan(raw[frame_idx])[0]
+tongue_up = fan(raw[frame_idx])[0]
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 axes[0].imshow(raw[frame_idx].T, cmap="gray", aspect="auto"); axes[0].set_title("raw (polar)")
-axes[1].imshow(tongue_up, cmap="gray"); axes[1].set_title(f"unfanned (Cartesian) {tongue_up.shape}")
+axes[1].imshow(tongue_up, cmap="gray"); axes[1].set_title(f"fanned out (Cartesian) {tongue_up.shape}")
 for a in axes: a.axis("off")
 plt.show()
 
 # %% [markdown]
 # 🎉 That bright curved band is the surface of the tongue; the dark notch at the
-# bottom-center is the probe under the chin. Now let's unfan **the whole recording** and save
+# bottom-center is the probe under the chin. Now let's fan out **the whole recording** and save
 # it — notebook 02 will run the tongue tracker over every frame. (This takes ~30 seconds; it's
 # the slow, one-time step of turning a raw recording into something we can analyze.)
 
 # %%
-# unfan in chunks so we can show a progress bar (it's the slow step)
-frames = np.concatenate([unfan(raw[i:i + 200]) for i in tqdm(range(0, len(raw), 200), desc="unfanning")])
-print(f"unfanned the whole recording: {frames.shape}")
+# fan out in chunks so we can show a progress bar (it's the slow step)
+frames = np.concatenate([fan(raw[i:i + 200]) for i in tqdm(range(0, len(raw), 200), desc="fanning out")])
+print(f"fanned out the whole recording: {frames.shape}")
 
 paths.FRAMES.mkdir(parents=True, exist_ok=True)
 np.savez(paths.FRAMES / f"{recording_id}.npz", frames=frames, fps=float(params["FramesPerSec"]))
@@ -112,4 +115,4 @@ out = viz.render_video(frames, None, paths.FRAMES / f"{recording_id}_raw.mp4", f
 print("wrote", out)
 
 fig, ax = plt.subplots(figsize=(5, 3)); ax.imshow(frames[len(frames)//2], cmap="gray")
-ax.set_title("one unfanned frame — the tongue is the bright arch"); ax.axis("off"); plt.show()
+ax.set_title("one fanned-out frame — the tongue is the bright arch"); ax.axis("off"); plt.show()
