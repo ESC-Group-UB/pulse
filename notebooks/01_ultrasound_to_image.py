@@ -18,6 +18,7 @@
 # %%
 import numpy as np
 import matplotlib.pyplot as plt
+from tqdm.auto import tqdm
 from IPython.display import SVG, display
 
 # the dataset's toolkit does the file reading AND the signal processing for us
@@ -101,7 +102,8 @@ plt.show()
 # the slow, one-time step of turning a raw recording into something we can analyze.)
 
 # %%
-frames = unfan(raw)                                   # every frame, (T, 243, 441)
+# unfan in chunks so we can show a progress bar (it's the slow step)
+frames = np.concatenate([unfan(raw[i:i + 200]) for i in tqdm(range(0, len(raw), 200), desc="unfanning")])
 print(f"unfanned the whole recording: {frames.shape}")
 
 paths.FRAMES.mkdir(parents=True, exist_ok=True)

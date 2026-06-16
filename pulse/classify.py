@@ -67,11 +67,13 @@ def feature_sets(df: pd.DataFrame, us_cols: list[str], audio_cols: list[str]) ->
     }
 
 
-def loso_proba(df: pd.DataFrame, cols: list[str], random_state: int = 42) -> np.ndarray:
+def loso_proba(df: pd.DataFrame, cols: list[str], random_state: int = 42,
+               progress: bool = False, desc: str | None = None) -> np.ndarray:
     """Leave-one-speaker-out predicted P(correct) for every phoneme.
 
     Median-imputes missing values, then for each held-out speaker trains XGBoost
-    (100 trees, depth 6, lr 0.1 — the paper's settings) on the rest.
+    (100 trees, depth 6, lr 0.1 — the paper's settings) on the rest. Set
+    ``progress=True`` for a tqdm bar over the 9 speakers.
     """
     from xgboost import XGBClassifier
 
@@ -79,7 +81,12 @@ def loso_proba(df: pd.DataFrame, cols: list[str], random_state: int = 42) -> np.
     y = (df["primary_score"].values == 5).astype(int)
     groups = df["participant"].values
     proba = np.zeros(len(y), dtype=float)
-    for train, test in LeaveOneGroupOut().split(X, y, groups):
+    splits = LeaveOneGroupOut().split(X, y, groups)
+    if progress:
+        from tqdm.auto import tqdm
+        splits = tqdm(splits, total=len(np.unique(groups)), desc=desc or "LOSO",
+                      unit="speaker", leave=False)
+    for train, test in splits:
         model = XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.1,
                               random_state=random_state, eval_metric="logloss", device="cpu")
         model.fit(X[train], y[train])
@@ -93,12 +100,15 @@ def youden_threshold(y_true: np.ndarray, proba: np.ndarray) -> float:
     return float(thr[np.argmax(tpr - fpr)])
 
 
-def evaluate_all(df: pd.DataFrame, sets: dict[str, list[str]]) -> pd.DataFrame:
-    """Run LOSO for every feature set. Returns a table of AUCs (+ the proba arrays)."""
+def evaluate_all(df: pd.DataFrame, sets: dict[str, list[str]], progress: bool = True) -> pd.DataFrame:
+    """Run LOSO for every feature set. Returns a table of AUCs (+ the proba arrays).
+
+    Shows a per-feature-set progress bar by default (this trains 9 × len(sets) models).
+    """
     y = (df["primary_score"].values == 5).astype(int)
     rows = []
     for name, cols in sets.items():
-        proba = loso_proba(df, cols)
+        proba = loso_proba(df, cols, progress=progress, desc=name)
         fpr, tpr, _ = roc_curve(y, proba)
         rows.append({"feature_set": name, "auc": auc(fpr, tpr), "n_features": len(cols),
                      "_proba": proba})
