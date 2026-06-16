@@ -23,90 +23,94 @@ from pulse import paths, dlc, poses, viz
 viz.setup_style()
 
 # Load the frames you reconstructed in notebook 01.
-frame_files = sorted(paths.FRAMES.glob("*.npy"))
+frame_files = sorted(paths.FRAMES.glob("*.npz"))
 assert frame_files, "No frames — run notebook 01 first."
-frames = np.load(frame_files[0])
-print(f"{frame_files[0].stem}: {frames.shape}")
+recording_id = frame_files[0].stem
+data = np.load(frame_files[0])
+frames, start = data["frames"], int(data["start"])   # `start` = where this window sits in the full recording
+print(f"{recording_id}: {frames.shape} (window starting at raw frame {start})")
 
 model = dlc.PoseModel()   # loads tongue_resnet50.onnx on the CPU
 print("loaded pose model:", model._session().get_providers())
 
 # %% [markdown]
-# ### Peek inside: one keypoint's heatmap
-# Let's run the network on a single frame and look at the raw heatmap for the **tongue
-# tip** (keypoint 10). Bright = "the tip is probably here", and the decoded keypoint is just
-# the brightest pixel (`np.argmax`). You don't have to write this — it's how the provided
-# `model.predict` works under the hood.
+# ### Run the model on every frame
+# `model.predict` does all 16 keypoints over all frames (and the brightest-pixel decode).
+# The tongue isn't equally clear in every frame — when the child pauses, the model gets
+# unsure — so we'll grab the frame it's **most confident** about to look at closely.
 
 # %%
-sess = model._session()
-f = frames[len(frames) // 2]
-rgb = np.repeat(f[None, ..., None], 3, axis=-1).astype(np.float32)
-heatmap, locref = sess.run([dlc._HEATMAP, dlc._LOCREF], {"Placeholder:0": rgb})
-print("heatmap shape (batch, h, w, 16 keypoints):", heatmap.shape)
+live = model.predict(frames)     # (T, 16, 3)  [x, y, confidence]
+contour_conf = live[:, :11, 2].mean(axis=1)        # how clear the tongue surface is, per frame
+best = int(contour_conf.argmax())                  # the clearest frame
+print(f"poses: {live.shape}   clearest frame: {best} (confidence {contour_conf[best]:.2f})")
 
-tip_channel = 10
-hm = heatmap[0, :, :, tip_channel]
-row, col = np.unravel_index(np.argmax(hm), hm.shape)   # brightest pixel = the tip
+# %% [markdown]
+# ### Peek inside: one keypoint's heatmap
+# On that clearest frame, here's the raw heatmap for the **tongue tip** (keypoint 10).
+# Bright = "the tip is probably here"; the decoded keypoint is just the brightest pixel
+# (`np.argmax`). You don't write this — it's how `model.predict` works under the hood.
 
-# The decoder scales that grid location back up to image pixels (stride 8) + offset.
-decoded = dlc.decode_heatmaps(heatmap, locref)[0]   # (16, 3)
+# %%
+f = frames[best]
+heatmap, locref = model._session().run(
+    [dlc._HEATMAP, dlc._LOCREF],
+    {"Placeholder:0": np.repeat(f[None, ..., None], 3, axis=-1).astype(np.float32)})
+hm = heatmap[0, :, :, 10]
+row, col = np.unravel_index(np.argmax(hm), hm.shape)
+decoded = dlc.decode_heatmaps(heatmap, locref)[0]
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 axes[0].imshow(hm, cmap="magma"); axes[0].scatter([col], [row], c="cyan", s=60, marker="x")
 axes[0].set_title(f"tip heatmap — brightest at ({row}, {col})")
-axes[1].imshow(f, cmap="gray")
-axes[1].scatter([decoded[tip_channel, 0]], [decoded[tip_channel, 1]], c="cyan", s=60, marker="x")
+axes[1].imshow(f, cmap="gray"); axes[1].scatter([decoded[10, 0]], [decoded[10, 1]], c="cyan", s=60, marker="x")
 axes[1].set_title("decoded tip on the frame"); axes[1].axis("off")
 plt.show()
 
 # %% [markdown]
-# ### Run the whole tongue, every frame
-# `model.predict` does all 16 keypoints over all frames (and the decode). Then we
-# overlay the contour. The colored dots trace the tongue surface from back (blue) to
-# tip (red).
+# ### The whole tongue
+# Now overlay all 16 keypoints + the contour. The colored dots trace the tongue surface from
+# back (blue) to tip (red).
 
 # %%
-live = model.predict(frames)     # (T, 16, 3)  [x, y, confidence]
-print("poses:", live.shape, " median confidence:", np.median(live[:, :, 2]).round(2))
-
-mid = len(frames) // 2
 fig, ax = plt.subplots(figsize=(6, 4))
-ax.imshow(viz.overlay_poses(frames[mid], live[mid]))
+ax.imshow(viz.overlay_poses(frames[best], live[best]))
 ax.set_title("you found the tongue! (16 keypoints + contour)"); ax.axis("off")
 plt.show()
 
 # %% [markdown]
 # ### Is the model sure?
-# The confidence tells us how certain the model is per frame. It should be high (near 1)
-# while the tongue is clearly in view.
+# Confidence per frame — high when the tongue is clearly in view, dipping when the child
+# pauses. The dashed line marks the frame we showed above.
 
 # %%
 fig, ax = plt.subplots(figsize=(9, 2.5))
-ax.plot(live[:, :11, 2].mean(axis=1), lw=1)
+ax.plot(contour_conf, lw=1)
+ax.axvline(best, color="green", ls="--", lw=1, label=f"shown frame ({best})")
 ax.set(title="mean tongue-surface confidence over time", xlabel="frame", ylabel="confidence", ylim=(0, 1))
+ax.legend()
 plt.show()
 
-# Save a pose-overlay video to watch.
-out = viz.render_video(frames, live, paths.FRAMES / f"{frame_files[0].stem}_pose.mp4", fps=24)
+out = viz.render_video(frames, live, paths.FRAMES / f"{recording_id}_pose.mp4", fps=24)
 print("wrote", out)
 
 # %% [markdown]
 # ### You just remade our data
-# For the rest of the project we use **precomputed** poses for the whole study (1,151
-# scored phonemes across 9 children) — re-running the model over all of them would take
-# a while and need all the raw data. They were made with this exact model. Here's the
-# committed pose for this recording next to the one you just computed — nearly identical.
+# For the rest of the project we use **precomputed** poses for the whole study (1,151 scored
+# phonemes across 9 children). They were made with this exact model — so the pose you just
+# computed should land right on top of the committed one for the same frame.
 
 # %%
 try:
-    committed = poses.load_poses(frame_files[0].stem)
+    committed = poses.load_poses(recording_id)[start + best]   # same frame, from the shipped poses
     fig, ax = plt.subplots(figsize=(6, 4))
-    ax.imshow(frames[mid], cmap="gray")
-    ax.scatter(live[mid, :11, 0], live[mid, :11, 1], c="cyan", s=40, label="your live poses")
-    ax.scatter(committed[mid, :11, 0], committed[mid, :11, 1], c="red", s=14, label="committed poses")
-    ax.legend(); ax.set_title("live (you) vs committed — they line up on the tongue"); ax.axis("off")
+    ax.imshow(frames[best], cmap="gray")
+    ax.scatter(live[best, :11, 0], live[best, :11, 1], c="cyan", s=40, label="your live poses")
+    ax.scatter(committed[:11, 0], committed[:11, 1], c="red", s=14, label="committed poses")
+    ax.legend(); ax.set_title("live (you) vs committed — nearly identical"); ax.axis("off")
     plt.show()
-except FileNotFoundError:
+except (FileNotFoundError, IndexError):
     print("(no committed pose shipped for this particular recording — that's fine.)")
+
+print("\nOn to notebook 03: cutting out individual phonemes.")
 
 print("\nOn to notebook 03: cutting out individual phonemes.")
