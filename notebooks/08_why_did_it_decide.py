@@ -26,8 +26,8 @@ selective_set = audio_cols + kin
 
 # Leave-one-speaker-out probabilities for the two models (~1 min).
 print("running LOSO for audio and selective fusion...")
-audio_proba = classify.loso_proba(df, audio_set)
-fusion_proba = classify.loso_proba(df, selective_set)
+audio_proba = classify.loso_proba(df, audio_set, progress=True, desc="audio")
+fusion_proba = classify.loso_proba(df, selective_set, progress=True, desc="selective fusion")
 
 # %% [markdown]
 # ### Find the rescued productions

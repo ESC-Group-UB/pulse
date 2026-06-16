@@ -40,7 +40,7 @@ print("loaded pose model:", model._session().get_providers())
 # unsure — so we'll grab the frame it's **most confident** about to look at closely.
 
 # %%
-live = model.predict(frames)     # (T, 16, 3)  [x, y, confidence]
+live = model.predict(frames, progress=True)     # (T, 16, 3)  [x, y, confidence]
 contour_conf = live[:, :11, 2].mean(axis=1)        # how clear the tongue surface is, per frame
 best = int(contour_conf.argmax())                  # the clearest frame
 print(f"poses: {live.shape}   clearest frame: {best} (confidence {contour_conf[best]:.2f})")

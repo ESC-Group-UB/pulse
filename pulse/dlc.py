@@ -83,17 +83,23 @@ class PoseModel:
             )
         return self._sess
 
-    def predict(self, frames: np.ndarray, batch_size: int = 16) -> np.ndarray:
+    def predict(self, frames: np.ndarray, batch_size: int = 16, progress: bool = False) -> np.ndarray:
         """Run the model on Cartesian frame(s). ``(H,W)`` or ``(T,H,W)`` -> ``(T, 16, 3)``.
 
         Keypoints are in the **pixel coordinates of the input frame** ``[x, y, confidence]``.
+        Set ``progress=True`` to show a tqdm progress bar (handy for a whole recording).
         """
         sess = self._session()
         if frames.ndim == 2:
             frames = frames[np.newaxis, ...]
         n = len(frames)
         out = np.empty((n, 16, 3), dtype=np.float32)
-        for i in range(0, n, batch_size):
+        steps = range(0, n, batch_size)
+        if progress:
+            from tqdm.auto import tqdm
+            steps = tqdm(steps, total=(n + batch_size - 1) // batch_size,
+                         desc="finding the tongue", unit="batch")
+        for i in steps:
             batch = frames[i : i + batch_size]
             rgb = np.repeat(batch[..., None], 3, axis=-1).astype(np.float32)  # (b,H,W,3)
             hm, lr = sess.run([_HEATMAP, _LOCREF], {"Placeholder:0": rgb})

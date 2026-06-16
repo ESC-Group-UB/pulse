@@ -106,8 +106,9 @@ def bootstrap_ldi(cloud, n=300):
             vals.append(v)
     return np.percentile(vals, [2.5, 50, 97.5])
 
+from tqdm.auto import tqdm
 fig, ax = plt.subplots(figsize=(7, 3.5))
-for i, name in enumerate(["Score 5", "Score 4", "Score 3", "Score 2"]):
+for i, name in enumerate(tqdm(["Score 5", "Score 4", "Score 3", "Score 2"], desc="bootstrapping")):
     if name not in scores:
         continue
     lo, mid, hi = bootstrap_ldi(as_kp(scores[name]))
