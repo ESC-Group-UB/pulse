@@ -1,9 +1,10 @@
-"""Tongue keypoints: names, regions, and loading the committed poses.
+"""Tongue keypoints: names, regions, and loading the poses you compute in notebook 02.
 
 A "pose" is the position of 16 tracked points on the tongue (and nearby anatomy)
 in one ultrasound frame. Stacked over time you get the tongue *moving*. The file
 format is a tiny ``.npz`` with ``poses`` of shape ``(T, 16, 3)`` — for every frame,
 16 keypoints, each ``[x_pixel, y_pixel, confidence]`` — plus the frame rate ``fps``.
+Notebook 02 writes these to ``data/poses/`` for the recording you fetched.
 
 All coordinates here are **pixels** in the Cartesian ultrasound image (the same
 space the pose model outputs). No millimetres anywhere — see the README.
@@ -35,15 +36,16 @@ TIP = [9, 10]
 
 
 def load_poses(recording_id: str) -> np.ndarray:
-    """Load committed pixel poses for a recording. ``-> (T, 16, 3)`` ``[x, y, conf]``.
+    """Load the poses you computed in notebook 02. ``-> (T, 16, 3)`` ``[x, y, conf]``.
 
-    ``recording_id`` is the file stem, e.g. ``"uxssd_01M_Mid_008A"``.
+    ``recording_id`` is the file stem, e.g. ``"uxssd_01M_BL1_002A"``. These are written to
+    ``data/poses/`` by notebook 02 — run it first.
     """
     npz = paths.POSES / f"{recording_id}.npz"
     if not npz.exists():
         raise FileNotFoundError(
-            f"No committed poses for {recording_id!r} at {npz}. "
-            f"Available: {[p.stem for p in sorted(paths.POSES.glob('*.npz'))][:8]} ..."
+            f"No poses for {recording_id!r} at {npz}. Run notebook 02 first to compute them. "
+            f"Available: {[p.stem for p in sorted(paths.POSES.glob('*.npz'))][:8]}"
         )
     return np.load(npz)["poses"]
 
@@ -54,7 +56,7 @@ def pose_fps(recording_id: str) -> float:
 
 
 def available_recordings() -> list[str]:
-    """Recording ids we ship committed poses for."""
+    """Recording ids you've computed poses for (written by notebook 02)."""
     return sorted(p.stem for p in paths.POSES.glob("*.npz"))
 
 

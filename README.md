@@ -69,12 +69,17 @@ numbers are the pixel-space numbers.
 
 | Folder | Contents |
 |--------|----------|
-| `poses/`      | Committed tongue poses for a few sample recordings (pixel `[x,y,conf]`) |
-| `features/`   | The paper's precomputed feature tables for all 1,151 scored phonemes |
+| `features/`   | The paper's **precomputed feature tables** for all 1,151 scored phonemes (notebooks 06–08) |
 | `results/`    | Reference result CSVs to check your numbers against |
 | `ldi_cache/`  | Pooled keypoint clouds for the LDI figure (notebook 07) |
 | `scores/`     | Clinician pronunciation scores (1–5) |
+| `labels/`     | Forced-aligned phoneme labels for the sample recordings |
 | `weights/`    | `tongue_resnet50.onnx` — the CPU pose model (Git LFS) |
+| `raw/`, `frames/`, `poses/` | What *you* generate: the recordings you fetch (00), the unfanned frames (01), and the tongue poses you compute (02). Git-ignored. |
+
+We precompute only the **features for the full 9-child study** — running the model + feature
+extraction on all 1,151 phonemes would take hours and hundreds of GB. Everything for *your*
+recording (frames, poses, features) you make yourself in notebooks 01–04.
 | `raw/`, `frames/` | What you fetch / generate yourself (git-ignored) |
 
 UltraSuite raw data is fetched by you in notebook 00 from the public mirror; we never
