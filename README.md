@@ -26,7 +26,7 @@ goes:
 | # | Notebook | What you'll do | You code? |
 |---|----------|----------------|:--:|
 | 00 | `setup_and_fetch`        | Fetch a few recordings; read them with the `ustools` toolkit | — |
-| 01 | `ultrasound_to_image`    | Use the toolkit to "unfan" raw ultrasound into a tongue picture | — |
+| 01 | `ultrasound_to_image`    | Use the toolkit to fan the raw scanlines out into a tongue picture | — |
 | 02 | `find_the_tongue`        | Run the provided pose model **on your CPU** → 16 tongue keypoints | — |
 | 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using forced-aligned labels; 5 time-bins | ✏️ |
 | 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature | ✏️ |
@@ -75,7 +75,7 @@ numbers are the pixel-space numbers.
 | `scores/`     | Clinician pronunciation scores (1–5) |
 | `labels/`     | Forced-aligned phoneme labels for the sample recordings |
 | `weights/`    | `tongue_resnet50.onnx` — the CPU pose model (Git LFS) |
-| `raw/`, `frames/`, `poses/` | What *you* generate: the recordings you fetch (00), the unfanned frames (01), and the tongue poses you compute (02). Git-ignored. |
+| `raw/`, `frames/`, `poses/` | What *you* generate: the recordings you fetch (00), the fanned-out frames (01), and the tongue poses you compute (02). Git-ignored. |
 
 We precompute only the **features for the full 9-child study** — running the model + feature
 extraction on all 1,151 phonemes would take hours and hundreds of GB. Everything for *your*
