@@ -93,14 +93,21 @@ plt.show()
 # 🎉 That bright curved band is the surface of the tongue; the dark notch at the
 # bottom-center is the probe under the chin. Now let's unfan a chunk of frames and save them
 # for notebook 02 (where we find the tongue keypoints), plus a short video to watch.
+#
+# We grab a window from the **middle** of the recording on purpose: the first second or so
+# is usually the child sitting still before they speak, so the tongue isn't doing anything
+# interesting there.
 
 # %%
 N = min(150, len(raw))
-frames = unfan(raw[:N])
-print("reconstructed frames:", frames.shape)
+start = max(0, len(raw) // 2 - N // 2)          # a window centred on the recording's middle
+frames = unfan(raw[start : start + N])
+print(f"reconstructed frames {start}–{start + N}: {frames.shape}")
 
 paths.FRAMES.mkdir(parents=True, exist_ok=True)
-np.save(paths.FRAMES / f"{recording_id}.npy", frames)
+# save the frames + which raw-frame the window starts at (notebook 02 uses it to line up
+# with the committed poses)
+np.savez(paths.FRAMES / f"{recording_id}.npz", frames=frames, start=start)
 out = viz.render_video(frames, None, paths.FRAMES / f"{recording_id}_raw.mp4", fps=24)
 print("wrote", out)
 
