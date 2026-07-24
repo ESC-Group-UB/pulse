@@ -10,7 +10,8 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
-*.ipynb          # notebooks are authored as .py:percent; .ipynb are throwaway
+*.ipynb                  # .ipynb are generated from the .py:percent sources
+!notebooks/*.ipynb       # ...except the committed notebook copies (for Open-in-Colab)
 
 # OS / editor
 .DS_Store

@@ -23,25 +23,43 @@ goes:
 
 ## The 9 notebooks
 
-| # | Notebook | What you'll do | You code? |
-|---|----------|----------------|:--:|
-| 00 | `setup_and_fetch`        | Fetch a few recordings; read them with the `ustools` toolkit | — |
-| 01 | `ultrasound_to_image`    | Use the toolkit to fan the raw scanlines out into a tongue picture | — |
-| 02 | `find_the_tongue`        | Run the provided pose model **on your CPU** → 16 tongue keypoints | — |
-| 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using forced-aligned labels; 5 time-bins | ✏️ |
-| 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature | ✏️ |
-| 05 | `audio_features`         | The acoustic side: MFCCs, spectral features, formants | ✏️ |
-| 06 | `selective_fusion`       | The main result: LOSO scoring, **AUC 0.687 → 0.725** | ✏️ |
-| 07 | `seeing_the_difference`  | LDI & workspace maps: TD ≈ 78° vs SSD ≈ 11° (+ a stats-rigor check) | ✏️ |
-| 08 | `why_did_it_decide`      | SHAP + the 68 "rescued" covert-contrast productions | ✏️ |
+| # | Notebook | What you'll do | You code? | Colab |
+|---|----------|----------------|:--:|:--:|
+| 00 | `setup_and_fetch`        | Fetch a few recordings; read them with the `ustools` toolkit | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/00_setup_and_fetch.ipynb) |
+| 01 | `ultrasound_to_image`    | Use the toolkit to fan the raw scanlines out into a tongue picture | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/01_ultrasound_to_image.ipynb) |
+| 02 | `find_the_tongue`        | Run the provided pose model **on your CPU** → 16 tongue keypoints | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/02_find_the_tongue.ipynb) |
+| 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using forced-aligned labels; 5 time-bins | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/03_cut_out_phonemes.ipynb) |
+| 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/04_articulatory_features.ipynb) |
+| 05 | `audio_features`         | The acoustic side: MFCCs, spectral features, formants | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/05_audio_features.ipynb) |
+| 06 | `selective_fusion`       | The main result: LOSO scoring, **AUC 0.687 → 0.725** | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/06_selective_fusion.ipynb) |
+| 07 | `seeing_the_difference`  | LDI & workspace maps: TD ≈ 78° vs SSD ≈ 11° (+ a stats-rigor check) | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/07_seeing_the_difference.ipynb) |
+| 08 | `why_did_it_decide`      | SHAP + the 68 "rescued" covert-contrast productions | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/08_why_did_it_decide.ipynb) |
 
 ✏️ = there's one function for you to fill in (look for `raise NotImplementedError`); a
 self-checking `assert` right after tells you when it's correct.
 
-Notebooks are plain `.py` files with `# %%` cell markers — open them in VS Code (or
-Jupyter) and "Run Cell". Fully-worked solutions live on a separate `solutions` branch.
+Notebooks are authored as plain `.py` files with `# %%` cell markers (open them in VS Code
+or Jupyter and "Run Cell"); a paired `.ipynb` copy is committed alongside each one for the
+Colab badges above. Fully-worked solutions live on a separate `solutions` branch.
 
-## Setup
+## Run in Colab (no local install)
+
+Click any **Open in Colab** badge in the table above. The first cell of every notebook is a
+**bootstrap** that runs only on Colab: it clones this repo, pulls the pose model (Git LFS),
+installs `rsync` + the Python deps (`pip install -e .`), and drops you into the repo — then
+the notebook runs top-to-bottom. Nothing to install by hand; it's a no-op off Colab.
+
+A few things to know:
+- **The badges open the `main` (student) branch.** For the worked solutions, open a notebook
+  from the `solutions` branch (swap `blob/main` → `blob/solutions` in the Colab URL).
+- **Notebooks 00–02 need the network.** They fetch a couple of raw recordings from the public
+  UltraSuite rsync mirror; if Colab can't reach it, the fetch cell just skips. Notebooks
+  03–08 that run on committed data work regardless.
+- **Run them in order the first time.** Notebooks 03–04 use the tongue *poses* that notebook
+  02 writes, so run 00 → 01 → 02 before them (or open 06–08, which run purely from the
+  committed feature tables).
+
+## Setup (local, with `uv`)
 
 **Prerequisites** (install once):
 - [`uv`](https://docs.astral.sh/uv/) — manages the Python environment
