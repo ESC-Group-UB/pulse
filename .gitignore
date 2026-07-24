@@ -5,6 +5,9 @@ data/frames/
 # Tongue poses the student computes in notebook 02 (per recording, regenerated)
 data/poses/
 
+# Portable rsync auto-provisioned on Windows in notebook 00 (see pulse/fetch.py)
+.tools/
+
 # Python
 __pycache__/
 *.pyc
