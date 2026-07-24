@@ -33,6 +33,7 @@ build-backend = "hatchling.build"
 packages = ["pulse", "ustools"]   # ustools = vendored subset of the official UltraSuite toolkit
 
 [tool.jupytext]
-# Notebooks are authored as py:percent. This makes `jupytext` round-trip them
-# to .ipynb on demand without committing the .ipynb.
-formats = "py:percent"
+# Notebooks are authored as py:percent (the source of truth). They are *paired*
+# with .ipynb so `jupytext --sync` keeps the committed .ipynb copies (used by the
+# "Open in Colab" badges) in step with every edit to the .py.
+formats = "ipynb,py:percent"
