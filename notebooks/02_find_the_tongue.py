@@ -16,6 +16,22 @@
 # `pulse.dlc.PoseModel` wraps all of that. Let's look inside it once, then just use it.
 
 # %%
+# --- Google Colab bootstrap (no-op anywhere else) ---
+PULSE_REPO   = "https://github.com/ESC-Group-UB/pulse.git"
+PULSE_BRANCH = "main"   # build step rewrites this to "main" for the student branch
+import sys, os, subprocess
+if "google.colab" in sys.modules:
+    if not os.path.isdir("/content/pulse"):
+        subprocess.run(["git", "clone", "--branch", PULSE_BRANCH, PULSE_REPO,
+                        "/content/pulse"], check=True)
+    os.chdir("/content/pulse")
+    subprocess.run("apt-get -qq install -y rsync git-lfs", shell=True, check=True)
+    subprocess.run(["git", "lfs", "install"], check=True)
+    subprocess.run(["git", "lfs", "pull"], check=True)          # 97 MB pose model
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-e", "."], check=True)
+    print("Colab environment ready.")
+
+# %%
 import numpy as np
 import matplotlib.pyplot as plt
 
