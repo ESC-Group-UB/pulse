@@ -41,14 +41,14 @@ if "google.colab" in sys.modules:
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, dlc, viz
+from pulse import paths, dlc, prepare, viz
 viz.setup_style()
 
-# Load the frames you reconstructed in notebook 01 (the whole recording).
-frame_files = sorted(paths.FRAMES.glob("*.npz"))
-assert frame_files, "No frames — run notebook 01 first."
-recording_id = frame_files[0].stem
-data = np.load(frame_files[0])
+# Load the frames you reconstructed in notebook 01 (the whole recording). In Colab this
+# notebook gets its own fresh machine, so `prepare.frames()` redoes notebook 01's fetch +
+# fan-out here; on your laptop the frames are already on disk and it does nothing.
+recording_id = prepare.frames()
+data = np.load(paths.FRAMES / f"{recording_id}.npz")
 frames, fps = data["frames"], float(data["fps"])
 print(f"{recording_id}: {frames.shape} at {fps:.1f} fps")
 

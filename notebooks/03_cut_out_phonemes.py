@@ -41,13 +41,13 @@ if "google.colab" in sys.modules:
 import numpy as np
 import matplotlib.pyplot as plt
 
-from pulse import paths, poses, io, segment, viz
+from pulse import paths, poses, io, prepare, segment, viz
 viz.setup_style()
 
-# The recording you processed in notebooks 01–02.
-pose_files = sorted(paths.POSES.glob("*.npz"))
-assert pose_files, "No poses yet — run notebook 02 first (it saves them to data/poses/)."
-rid = pose_files[0].stem
+# The recording you processed in notebooks 01–02 — or, if you're starting here (say you
+# opened this notebook straight from its Colab badge, on a fresh machine), the copy of its
+# poses we ship in `data/poses/`. Either way you get a recording id back.
+rid = prepare.poses()
 p = poses.load_poses(rid)
 fps = poses.pose_fps(rid)
 
