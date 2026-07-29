@@ -52,12 +52,13 @@ the notebook runs top-to-bottom. Nothing to install by hand; it's a no-op off Co
 A few things to know:
 - **The badges open the `main` (student) branch.** For the worked solutions, open a notebook
   from the `solutions` branch (swap `blob/main` → `blob/solutions` in the Colab URL).
-- **Notebooks 00–02 need the network.** They fetch a couple of raw recordings from the public
-  UltraSuite rsync mirror; if Colab can't reach it, the fetch cell just skips. Notebooks
-  03–08 that run on committed data work regardless.
-- **Run them in order the first time.** Notebooks 03–04 use the tongue *poses* that notebook
-  02 writes, so run 00 → 01 → 02 before them (or open 06–08, which run purely from the
-  committed feature tables).
+- **Each notebook stands alone.** Every badge opens a *fresh* Colab machine with nothing from
+  the notebook you ran before, so notebooks 01–05 fetch or rebuild whatever they need on the
+  way in. Open them in any order. On your own laptop, where you *do* work through them in
+  order, that all no-ops.
+- **Notebooks 00–02 and 05 need the network** for the couple of raw recordings they pull from
+  the public UltraSuite rsync mirror. Notebooks 03–04 and 06–08 run entirely from committed
+  data, so they work offline.
 
 ## Setup (local, with `uv`)
 
@@ -66,7 +67,8 @@ A few things to know:
 - `git-lfs` — the 94 MB pose model is stored with Git LFS (`sudo apt install git-lfs`, or `brew install git-lfs`)
 - `rsync` — notebook 00 fetches a couple of raw UltraSuite recordings from the public
   Edinburgh mirror over rsync (`sudo apt install rsync`, or `brew install rsync`; preinstalled
-  on macOS/most Linux). *Only notebooks 00–02 need it* — the rest run from committed data offline.
+  on macOS/most Linux). *Only notebooks 00–02 and 05 need it* — the rest run from committed
+  data offline.
 
 ```bash
 git lfs install            # enable Git LFS
@@ -93,7 +95,8 @@ numbers are the pixel-space numbers.
 | `scores/`     | Clinician pronunciation scores (1–5) |
 | `labels/`     | Forced-aligned phoneme labels for the sample recordings |
 | `weights/`    | `tongue_resnet50.onnx` — the CPU pose model (Git LFS) |
-| `raw/`, `frames/`, `poses/` | What *you* generate: the recordings you fetch (00), the fanned-out frames (01), and the tongue poses you compute (02). Git-ignored. |
+| `poses/`      | The sample recording's tongue poses (247 KB), so notebooks 03–04 have an input even if you haven't run 02 yet. Poses you compute for other recordings land here too, untracked. |
+| `raw/`, `frames/` | What *you* generate: the recordings you fetch (00) and the fanned-out frames (01). Git-ignored. |
 
 We precompute only the **features for the full 9-child study** — running the model + feature
 extraction on all 1,151 phonemes would take hours and hundreds of GB. Everything for *your*
