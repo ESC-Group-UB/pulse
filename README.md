@@ -69,8 +69,10 @@ A few things to know:
 - `git-lfs` — the 94 MB pose model is stored with Git LFS (`sudo apt install git-lfs`, or `brew install git-lfs`)
 - `rsync` — notebook 00 fetches a couple of raw UltraSuite recordings from the public
   Edinburgh mirror over rsync (`sudo apt install rsync`, or `brew install rsync`; preinstalled
-  on macOS/most Linux). *Only notebooks 00–02 and 05 need it* — the rest run from committed
-  data offline.
+  on macOS/most Linux). On **Windows**, which doesn't ship rsync, notebook 00 downloads a
+  small portable copy for you the first time (cached under `.tools/`, checksum-verified) — no
+  install needed. *Only notebooks 00–02 and 05 need it* — the rest run from committed data
+  offline.
 
 ```bash
 git lfs install            # enable Git LFS

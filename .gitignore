@@ -8,6 +8,9 @@ data/frames/
 data/poses/*
 !data/poses/uxssd_01M_BL1_002A.npz
 
+# Portable rsync auto-provisioned on Windows in notebook 00 (see pulse/fetch.py)
+.tools/
+
 # Python
 __pycache__/
 *.pyc
