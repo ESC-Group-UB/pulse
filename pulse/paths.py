@@ -38,6 +38,8 @@ POSE_WEIGHT = WEIGHTS / "tongue_resnet50.onnx"
 
 NOTEBOOKS = REPO_ROOT / "notebooks"
 
+TOOLS = REPO_ROOT / ".tools"       # auto-provisioned helper binaries, e.g. rsync on Windows (gitignored)
+
 
 def show() -> None:
     """Print where things resolve to — handy first-cell sanity check in a notebook."""
