@@ -28,10 +28,19 @@ PULSE_REPO   = "https://github.com/ESC-Group-UB/pulse.git"
 PULSE_BRANCH = "main"   # build step rewrites this to "main" for the student branch
 import sys, os, subprocess
 if "google.colab" in sys.modules:
-    if not os.path.isdir("/content/pulse"):
+    if os.path.isdir("/content/pulse"):
+        # This runtime may already hold a clone from a notebook you opened earlier. Bring it up
+        # to date rather than trusting it — a stale one is missing whatever landed since, which
+        # surfaces as a baffling ImportError further down. Only *tracked* files are touched, so
+        # recordings you fetched and frames you computed are left alone.
+        os.chdir("/content/pulse")
+        subprocess.run(["git", "fetch", "origin", PULSE_BRANCH], check=True)
+        subprocess.run(["git", "checkout", "--force", "-B", PULSE_BRANCH,
+                        f"origin/{PULSE_BRANCH}"], check=True)
+    else:
         subprocess.run(["git", "clone", "--branch", PULSE_BRANCH, PULSE_REPO,
                         "/content/pulse"], check=True)
-    os.chdir("/content/pulse")
+        os.chdir("/content/pulse")
     subprocess.run("apt-get -qq install -y rsync", shell=True, check=True)
     # The clone leaves a small text pointer where the 97 MB pose model should be (it is a Git
     # LFS object). Fetch the real bytes over plain HTTPS — media.githubusercontent.com serves
