@@ -50,8 +50,9 @@ installs `rsync` + the Python deps (`pip install -e .`), and drops you into the 
 the notebook runs top-to-bottom. Nothing to install by hand; it's a no-op off Colab.
 
 A few things to know:
-- **The badges open the `main` (student) branch.** For the worked solutions, open a notebook
-  from the `solutions` branch (swap `blob/main` → `blob/solutions` in the Colab URL).
+- **These badges open the student notebooks**, the ones with functions for you to fill in. The
+  worked solutions are on the `solutions` branch, whose README has its own badges pointing
+  there — no URL editing needed.
 - **Each notebook stands alone.** Every badge opens a *fresh* Colab machine with nothing from
   the notebook you ran before, so notebooks 01–05 fetch or rebuild whatever they need on the
   way in. Open them in any order. On your own laptop, where you *do* work through them in
