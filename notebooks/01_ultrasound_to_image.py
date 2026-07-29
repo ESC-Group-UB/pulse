@@ -47,7 +47,7 @@ from IPython.display import SVG, display
 from ustools.read_core_files import read_ultrasound_file, parse_parameter_file
 from ustools.transform_ultrasound import transform_ultrasound
 
-from pulse import paths, viz
+from pulse import paths, prepare, viz
 viz.setup_style()
 
 display(SVG(filename=str(paths.REPO_ROOT / "figures" / "ultrasound_geometry.svg")))
@@ -61,11 +61,12 @@ display(SVG(filename=str(paths.REPO_ROOT / "figures" / "ultrasound_geometry.svg"
 # toolkit has a `transform_ultrasound` function that does it. We just call it.
 
 # %%
-# Load one recording you fetched in notebook 00, using the toolkit.
-ult_files = sorted(paths.RAW.rglob("*.ult"))
-assert ult_files, "No raw data — run notebook 00 (the fetch cell) first."
-stem = ult_files[0].with_suffix("")
-recording_id = "_".join(stem.relative_to(paths.RAW).parts)   # uxssd/01M/BL1/002A -> uxssd_01M_BL1_002A
+# Load one recording you fetched in notebook 00, using the toolkit. (If you're in Colab this
+# notebook has its own fresh machine, so there's nothing from notebook 00 lying around —
+# `prepare.raw()` fetches the recordings for you. On your own laptop it's already there, and
+# this is a no-op.)
+stem = prepare.raw()
+recording_id = prepare.recording_id(stem)                    # uxssd/01M/BL1/002A -> uxssd_01M_BL1_002A
 params = parse_parameter_file(stem.with_suffix(".param")).iloc[0].to_dict()
 flat = read_ultrasound_file(stem.with_suffix(".ult"))
 n_scanlines, n_depth = int(params["NumVectors"]), int(params["PixPerVector"])
