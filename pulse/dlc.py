@@ -72,6 +72,13 @@ class PoseModel:
                 f"Pose weight not found at {self.weight_path}. "
                 "Run `git lfs pull` to download it (it is stored with Git LFS)."
             )
+        if self.weight_path.stat().st_size < 1_000_000:
+            # A clone without git-lfs leaves a ~130-byte text pointer here instead of the
+            # 94 MB model; catch that now rather than inside onnxruntime.
+            raise FileNotFoundError(
+                f"{self.weight_path} is a Git LFS pointer, not the real 94 MB model. "
+                "Run `git lfs pull` to download it."
+            )
         self._sess = None
 
     def _session(self):
