@@ -25,22 +25,24 @@ goes:
 
 | # | Notebook | What you'll do | You code? | Colab |
 |---|----------|----------------|:--:|:--:|
-| 00 | `setup_and_fetch`        | Fetch a few recordings; read them with the `ustools` toolkit | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/00_setup_and_fetch.ipynb) |
-| 01 | `ultrasound_to_image`    | Use the toolkit to fan the raw scanlines out into a tongue picture | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/01_ultrasound_to_image.ipynb) |
-| 02 | `find_the_tongue`        | Run the provided pose model **on your CPU** → 16 tongue keypoints | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/02_find_the_tongue.ipynb) |
-| 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using forced-aligned labels; 5 time-bins | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/03_cut_out_phonemes.ipynb) |
-| 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/04_articulatory_features.ipynb) |
-| 05 | `audio_features`         | The acoustic side: MFCCs, spectral features, formants | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/05_audio_features.ipynb) |
-| 06 | `selective_fusion`       | The main result: LOSO scoring, **AUC 0.687 → 0.725** | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/06_selective_fusion.ipynb) |
-| 07 | `seeing_the_difference`  | LDI & workspace maps: TD ≈ 78° vs SSD ≈ 11° (+ a stats-rigor check) | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/07_seeing_the_difference.ipynb) |
-| 08 | `why_did_it_decide`      | SHAP + the 68 "rescued" covert-contrast productions | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/main/notebooks/08_why_did_it_decide.ipynb) |
+| 00 | `setup_and_fetch`        | Fetch a few recordings; read them with the `ustools` toolkit | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/00_setup_and_fetch.ipynb) |
+| 01 | `ultrasound_to_image`    | Use the toolkit to fan the raw scanlines out into a tongue picture | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/01_ultrasound_to_image.ipynb) |
+| 02 | `find_the_tongue`        | Run the provided pose model **on your CPU** → 16 tongue keypoints | — | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/02_find_the_tongue.ipynb) |
+| 03 | `cut_out_phonemes`       | Slice out /r/, /k/, /g/ using forced-aligned labels; 5 time-bins | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/03_cut_out_phonemes.ipynb) |
+| 04 | `articulatory_features`  | Turn tongue motion into numbers: speed, jerk, shape, curvature | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/04_articulatory_features.ipynb) |
+| 05 | `audio_features`         | The acoustic side: MFCCs, spectral features, formants | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/05_audio_features.ipynb) |
+| 06 | `selective_fusion`       | The main result: LOSO scoring, **AUC 0.687 → 0.725** | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/06_selective_fusion.ipynb) |
+| 07 | `seeing_the_difference`  | LDI & workspace maps: TD ≈ 78° vs SSD ≈ 11° (+ a stats-rigor check) | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/07_seeing_the_difference.ipynb) |
+| 08 | `why_did_it_decide`      | SHAP + the 68 "rescued" covert-contrast productions | ✏️ | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ESC-Group-UB/pulse/blob/solutions/notebooks/08_why_did_it_decide.ipynb) |
 
-✏️ = there's one function for you to fill in (look for `raise NotImplementedError`); a
-self-checking `assert` right after tells you when it's correct.
+✏️ = the notebook has one function the student fills in, with a self-checking `assert` right
+after it. **On this branch those are already answered** — you're looking at the worked
+solutions. The handout students get is on `main`, where each of those functions is a
+`raise NotImplementedError` stub.
 
 Notebooks are authored as plain `.py` files with `# %%` cell markers (open them in VS Code
 or Jupyter and "Run Cell"); a paired `.ipynb` copy is committed alongside each one for the
-Colab badges above. Fully-worked solutions live on a separate `solutions` branch.
+Colab badges above.
 
 ## Run in Colab (no local install)
 
@@ -50,8 +52,8 @@ installs `rsync` + the Python deps (`pip install -e .`), and drops you into the 
 the notebook runs top-to-bottom. Nothing to install by hand; it's a no-op off Colab.
 
 A few things to know:
-- **The badges open the `main` (student) branch.** For the worked solutions, open a notebook
-  from the `solutions` branch (swap `blob/main` → `blob/solutions` in the Colab URL).
+- **These badges open the worked solutions**, since that's the branch you're reading. For the
+  student version, use the badges in the README on `main`.
 - **Each notebook stands alone.** Every badge opens a *fresh* Colab machine with nothing from
   the notebook you ran before, so notebooks 01–05 fetch or rebuild whatever they need on the
   way in. Open them in any order. On your own laptop, where you *do* work through them in
