@@ -57,6 +57,8 @@ for nb in sorted(SRC.glob("*.py")):
             continue
         out.append(_retarget_branch(line))
     dst_py = DST / nb.name
-    dst_py.write_text("\n".join(out) + "\n", encoding="utf-8")
+    # newline="\n": without it, Python rewrites every \n as \r\n on Windows, so a build run
+    # there would rewrite all of main's notebooks to CRLF (a whole-file diff per notebook).
+    dst_py.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     subprocess.run(["jupytext", "--to", "notebook", str(dst_py)], check=True)
     print(f"{nb.name}: {n} exercise(s) stubbed -> {dst_py.name} + {dst_py.stem}.ipynb")
