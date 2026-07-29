@@ -42,11 +42,11 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from pulse import paths, poses, io, segment, features, viz
+from pulse import paths, poses, io, prepare, segment, features, viz
 viz.setup_style()
 
-# The poses you computed in notebook 02, for your recording.
-rid = sorted(paths.POSES.glob("*.npz"))[0].stem
+# The poses you computed in notebook 02 — or the copy we ship, if you're starting here.
+rid = prepare.poses()
 p = poses.load_poses(rid); fps = poses.pose_fps(rid)
 corpus = rid.split("_")[0]; utt = "-".join(rid.split("_")[1:])
 inst = segment.segment_recording(rid, paths.LABELS / corpus / "phone_labels" / f"{utt}.lab", p, fps)[0]

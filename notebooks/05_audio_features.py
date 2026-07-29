@@ -42,14 +42,14 @@ import numpy as np
 import librosa
 import matplotlib.pyplot as plt
 
-from pulse import paths, audio, viz
+from pulse import paths, audio, prepare, viz
 viz.setup_style()
 
-# Use a recording you fetched in notebook 00.
-wav_files = sorted(paths.RAW.rglob("*.wav"))
-assert wav_files, "No audio — run notebook 00 first."
-y, sr = librosa.load(wav_files[0], sr=audio.SAMPLE_RATE)
-print(f"{wav_files[0].name}: {len(y)/sr:.1f}s of audio at {sr} Hz")
+# Use a recording you fetched in notebook 00 — `prepare.raw()` fetches it if it isn't here
+# yet, which is the case in Colab (this notebook gets its own fresh machine).
+wav = prepare.raw().with_suffix(".wav")
+y, sr = librosa.load(wav, sr=audio.SAMPLE_RATE)
+print(f"{wav.name}: {len(y)/sr:.1f}s of audio at {sr} Hz")
 
 # %% [markdown]
 # ### The spectrogram — sound as a picture

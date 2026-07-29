@@ -2,8 +2,11 @@
 data/raw/
 # Cartesian frames the student regenerates in notebook 01 (big, derived)
 data/frames/
-# Tongue poses the student computes in notebook 02 (per recording, regenerated)
-data/poses/
+# Tongue poses. We ship the sample recording's (247 KB) so notebooks 03-04 have their input
+# on a fresh Colab machine, where nothing from notebook 02 exists. Poses you compute for any
+# other recording are yours and stay untracked.
+data/poses/*
+!data/poses/uxssd_01M_BL1_002A.npz
 
 # Portable rsync auto-provisioned on Windows in notebook 00 (see pulse/fetch.py)
 .tools/

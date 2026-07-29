@@ -22,13 +22,14 @@ from . import (  # noqa: F401
     ldi,
     paths,
     poses,
+    prepare,
     segment,
     viz,
 )
 
 __all__ = [
     "audio", "classify", "dlc", "features", "fetch", "io", "ldi",
-    "paths", "poses", "segment", "viz",
+    "paths", "poses", "prepare", "segment", "viz",
 ]
 
 __version__ = "0.1.0"

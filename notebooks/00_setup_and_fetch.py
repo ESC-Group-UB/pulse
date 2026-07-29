@@ -70,6 +70,7 @@ paths.show()
 # %%
 SPEAKER = "01M"
 RECORDINGS = ["BL1-002A", "BL1-004A"]   # two recordings we also have poses for
+# (`pulse.prepare` mirrors this choice, so notebooks 01–05 can re-fetch on a fresh machine.)
 
 try:
     fetch.fetch_speaker("uxssd", SPEAKER, recordings=RECORDINGS)
