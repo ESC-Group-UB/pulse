@@ -45,7 +45,7 @@ Colab badges above. Fully-worked solutions live on a separate `solutions` branch
 ## Run in Colab (no local install)
 
 Click any **Open in Colab** badge in the table above. The first cell of every notebook is a
-**bootstrap** that runs only on Colab: it clones this repo, pulls the pose model (Git LFS),
+**bootstrap** that runs only on Colab: it clones this repo, downloads the pose model,
 installs `rsync` + the Python deps (`pip install -e .`), and drops you into the repo — then
 the notebook runs top-to-bottom. Nothing to install by hand; it's a no-op off Colab.
 

@@ -25,9 +25,15 @@ if "google.colab" in sys.modules:
         subprocess.run(["git", "clone", "--branch", PULSE_BRANCH, PULSE_REPO,
                         "/content/pulse"], check=True)
     os.chdir("/content/pulse")
-    subprocess.run("apt-get -qq install -y rsync git-lfs", shell=True, check=True)
-    subprocess.run(["git", "lfs", "install"], check=True)
-    subprocess.run(["git", "lfs", "pull"], check=True)          # 97 MB pose model
+    subprocess.run("apt-get -qq install -y rsync", shell=True, check=True)
+    # The clone leaves a small text pointer where the 97 MB pose model should be (it is a Git
+    # LFS object). Fetch the real bytes over plain HTTPS — media.githubusercontent.com serves
+    # LFS content — so Colab needs no working git-lfs.
+    model = "data/weights/tongue_resnet50.onnx"
+    if not os.path.exists(model) or os.path.getsize(model) < 1_000_000:
+        host = PULSE_REPO.replace("github.com", "media.githubusercontent.com/media")
+        subprocess.run(["curl", "-fsSL", "-o", model,
+                        f"{host.removesuffix('.git')}/{PULSE_BRANCH}/{model}"], check=True)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-e", "."], check=True)
     print("Colab environment ready.")
 
